@@ -11,20 +11,28 @@ Fichiers préparés pour une **Ender 5 Pro 2020**, carte Creality **V4.2.2**, BL
 
 Moonraker et Mainsail créent leurs propres configurations à l'installation; elles ne sont pas remplacées par ces fichiers.
 
+## État du portable
+
+Klipper, Moonraker et Mainsail sont installés sur le portable. Mainsail répond à [http://192.168.10.111/](http://192.168.10.111/). Après une mise en sécurité due à une lecture de buse d'environ −44 °C (`ADC out of range`), l'utilisateur a resserré un raccord de thermistance ; la reconnexion a permis de lire environ 20 °C pour la buse et le plateau. Les consignes et puissances étaient à zéro ; poursuivre les contrôles avant toute chauffe.
+
+Une copie des modèles est disponible dans `~/ender-5-klipper/` et une configuration provisoire a été installée dans `~/printer_data/config/`. Elle doit être vérifiée et adaptée avant utilisation. Le Micro Swiss NG REVO et un plateau en verre Creality sont installés ; le décalage Z et le maillage restent à recalibrer.
+
+Le test BLTouch n'est pas validé : l'utilisateur a observé une LED rouge clignotante et aucun mouvement de la pointe ; le journal contient une erreur de remontée de sonde. Débrancher secteur et USB avant de contrôler la sonde et son câblage. Ne pas faire de homing Z.
+
 ## Compatibilité à confirmer avant installation
 
-1. Lire la référence imprimée sur la carte mère. `printer.cfg` reprend les broches du profil Klipper officiel pour la carte **Creality 4.2.2** de l'Ender 5 Pro 2020. Ne l'utilisez pas sans vérifier si votre carte est une autre révision (notamment une carte 8 bits V1.1.5).
-2. Le fichier suppose que le BLTouch est câblé sur le connecteur dédié à 5 broches (`PB0`/`PB1`). Si les fils de signal sont branchés au connecteur de fin de course Z, ces broches ne conviennent pas : adapter la configuration à votre câblage exact.
-3. Le profil extrudeur/hotend est destiné au Micro Swiss NG REVO **après installation**. Ne démarrez pas une chauffe avec ce profil tant que l'ancien hotend est raccordé : le type de thermistance et les limites peuvent différer.
-4. Les positions des vis, les décalages du BLTouch et les limites de maillage dans `printer.cfg` sont des points de départ. Mesurez-les sur votre chariot et votre plateau.
+1. La carte **Creality 4.2.2** et le microcontrôleur **STM32F103RET6** sont confirmés. `printer.cfg` reprend les broches du profil officiel Ender 5 Pro 2020 ; vérifier le câblage avant utilisation.
+2. Les photos montrent cinq fils sur le connecteur dédié `BL_T` ; le BLTouch fonctionnait avant les modifications, selon l'utilisateur. Cela correspond au branchement supposé par le fichier (`PB0`/`PB1`), mais ne vérifie pas son fonctionnement sous Klipper : tester la sonde avant tout homing Z. Si les fils de signal sont branchés au connecteur de fin de course Z, ces broches ne conviennent pas : adapter la configuration à votre câblage exact.
+3. Le Micro Swiss NG REVO est installé ; l'utilisateur confirme une thermistance Creality 100K. Avant toute chauffe, vérifier le branchement, les températures affichées à froid et les limites des composants.
+4. L'utilisateur a mesuré les décalages du BLTouch à X −44 et Y −14 mm. Confirmer ces mesures pendant la mise en service ; mesurer les positions des vis et vérifier les limites de maillage sur la machine.
 
 ## Installation des fichiers
 
-Après installation de Klipper, Moonraker et Mainsail avec KIAUH :
+Klipper, Moonraker et Mainsail sont déjà installés avec KIAUH. Pour configurer l'imprimante :
 
-1. Sauvegarder le `printer.cfg` généré ou utilisé actuellement.
+1. S'il existe déjà, sauvegarder le `printer.cfg` généré ou utilisé actuellement.
 2. Copier `printer.cfg` et `macros.cfg` dans `~/printer_data/config/`.
-3. Dans `printer.cfg`, remplacer le chemin série d'exemple par la sortie réelle de :
+3. Dans `printer.cfg`, vérifier que le chemin série correspond toujours à la sortie de :
 
    ```bash
    ls /dev/serial/by-id/*
@@ -32,18 +40,18 @@ Après installation de Klipper, Moonraker et Mainsail avec KIAUH :
 
 4. Ajuster les paramètres matériels de la section suivante. Dans Mainsail, lancer **FIRMWARE_RESTART** puis vérifier qu'aucune erreur de configuration n'est signalée.
 
-Pour compiler le firmware de la carte 4.2.2 décrite ici, `make menuconfig` doit correspondre au profil Klipper officiel : processeur STM32F103, bootloader 28 KiB, communication série USART1 PA10/PA9. La procédure complète de flashage est dans le [guide principal](../README.md#43-flasher-la-carte-v422--v427).
+Le firmware a été compilé sur le portable dans `~/klipper/out/klipper.bin` avec les options du profil officiel Ender 5 Pro 2020 : STM32F103, bootloader 28 KiB et communication série USART1 PA10/PA9. Il a été flashé et sa communication série vérifiée ; ces options supposent le bootloader Creality d'origine. La procédure est dans le [guide principal](../README.md#43-flasher-la-carte-v422--v427).
 
 ## Valeurs à mesurer ou vérifier
 
-- **Carte** : confirmer V4.2.2 et que le microcontrôleur/flashage correspond à cette carte.
-- **Série** : remplacer `REPLACE_WITH_YOUR_PRINTER_SERIAL`.
-- **BLTouch** : mesurer `x_offset` et `y_offset` depuis la buse vers la sonde, puis régler `z_offset` avec `PROBE_CALIBRATE`. Vérifier que la sonde est fixée sans jeu et que sa pointe descend plus bas que la buse.
-- **Zone de maillage** : vérifier `mesh_min` et `mesh_max` en tenant compte des décalages de la sonde. Ne laissez pas la sonde sortir du plateau.
+- **Carte** : V4.2.2 et STM32F103RET6 confirmés ; vérifier le câblage.
+- **Série** : vérifier le chemin détecté `/dev/serial/by-id/usb-1a86_USB_Serial-if00-port0` avant activation.
+- **BLTouch** : `x_offset: -44` et `y_offset: -14` ont été mesurés par l'utilisateur et restent à confirmer. Régler ensuite `z_offset` avec `PROBE_CALIBRATE` après les tests de sécurité. Vérifier que la sonde est fixée sans jeu et que sa pointe descend plus bas que la buse.
+- **Zone de maillage** : `mesh_max: 170, 200` est provisoire. Avec une limite de buse X supposée à 220 mm, la limite de sonde X correspondante est 176 mm ; vérifier les courses et le plateau réels avant utilisation.
 - **Vis du plateau** : mesurer les positions de `screw1` à `screw4`; la pointe de la sonde doit pouvoir atteindre chaque vis pour `SCREWS_TILT_CALCULATE`.
 - **Extrudeur NG** : `rotation_distance: 8` est une valeur de départ. Vérifier le sens de rotation avec une très courte extrusion, puis calibrer en mesurant une extrusion lente de 100 mm. Utiliser le câble adaptateur fourni avec l'extrudeur et suivre la notice du fabricant.
 - **Buse** : `nozzle_diameter` doit refléter la buse réellement montée (0,25, 0,60 ou 0,80 mm pour le pack commandé; mettre 0,400 si une buse 0,4 mm est montée). Régler aussi le diamètre dans le slicer.
-- **Température** : le Revo HeaterCore standard utilise une thermistance ATC Semitec 104NT-4-R025H42G et est limité à 300 °C. Vérifier la référence fournie avec le kit. Ne jamais dépasser la limite de la thermistance ou d'un autre composant.
+- **Température** : l'utilisateur confirme une thermistance Creality 100K. Le modèle utilise `EPCOS 100K B57560G104F`, comme le profil Klipper officiel de cette imprimante, et une limite provisoire de 250 °C. Vérifier les limites du HeaterCore et des autres composants avant toute chauffe ou augmentation de cette limite.
 
 ## Première mise en service — ordre impératif
 
@@ -108,5 +116,5 @@ Lors d'un changement de buse, mettre à jour le diamètre dans `printer.cfg` et 
 - [Profil Klipper officiel Ender 5 Pro 2020 / carte 4.2.2](https://github.com/Klipper3d/klipper/blob/master/config/printer-creality-ender5pro-2020.cfg)
 - [Documentation Klipper BL-Touch](https://www.klipper3d.org/BLTouch.html)
 - [Référence de configuration Klipper](https://www.klipper3d.org/Config_Reference.html)
-- [Micro Swiss NG REVO commandé](https://www.3dprima.com/spare-parts-accessories/upgrades/extruder-upgrades/micro-swiss-ng-revo-direct-drive-extruder-for-creality-ender-5-5-pro-5-plus_29066_10994)
+- [Micro Swiss NG REVO installé](https://www.3dprima.com/spare-parts-accessories/upgrades/extruder-upgrades/micro-swiss-ng-revo-direct-drive-extruder-for-creality-ender-5-5-pro-5-plus_29066_10994)
 - [Pack de buses Revo commandé](https://www.3dprima.com/spare-parts-accessories/manufacturers/e3d/e3d-rapidchange-revo-brass-1-75mm-variety-nozzle-pack_27710_9171)

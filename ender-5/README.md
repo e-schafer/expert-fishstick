@@ -6,14 +6,20 @@ Les optimisations sont classées par domaine, puis reprises dans une [feuille de
 
 ## État de la machine
 
-Mise à jour du 28 novembre 2026.
+Mise à jour du 11 décembre 2026.
 
 | Modification | État |
 |---|---|
 | Jambes de force du plateau | **Installé** |
-| Direct drive actuel | **Installé** ; Micro Swiss NG REVO commandé, installation en attente |
-| BLTouch | **Installé** |
-| Klipper sur le laptop | Prochaine étape, si ce n'est pas déjà fait |
+| Direct drive et hotend Micro Swiss NG REVO | **Installés** ; réglages et contrôles à faire |
+| BLTouch | **Installé** ; cinq fils visibles sur `BL_T`, décalages mesurés X −44 / Y −14 mm ; sonde en défaut lors du test |
+| Plateau en verre Creality | **Installé** ; nivellement et décalage Z à refaire |
+| Carte mère | **Creality V4.2.2**, microcontrôleur **STM32F103RET6** confirmés |
+| Klipper, Moonraker et Mainsail sur le laptop | **Installés** ; configuration provisoire chargée, lectures de température à froid à nouveau plausibles |
+
+Le portable sous Linux Mint est accessible sur le réseau à l'adresse **192.168.10.111**. Mainsail est accessible à l'adresse [http://192.168.10.111/](http://192.168.10.111/). Le 11 décembre, après une erreur de thermistance de buse à environ −44 °C (`ADC out of range`), l'utilisateur a resserré un raccord de thermistance. Klipper a été reconnecté : buse et plateau indiquent environ 20 °C et les chauffages ont une consigne et une puissance à zéro. Poursuivre les contrôles avant toute chauffe.
+
+Les modèles sont dans `~/ender-5-klipper/` ; une copie provisoire a été installée dans `~/printer_data/config/`. La sonde de température doit être dépannée et la configuration adaptée et contrôlée avant utilisation.
 
 Ces trois modifications changent la masse de la tête, la géométrie du plateau et la prise d'origine en Z. Elles ne donnent leur plein effet qu'une fois **mises en service** :
 
@@ -28,14 +34,14 @@ Les fichiers de configuration Klipper préparés pour la machine, avec leurs pr�
 
 Pour choisir les matériaux et leurs marques, voir le [guide des filaments](./README-filaments.md).
 
-### Commandes en cours
+### Matériel acheté
 
 | Pièce | État et notes |
 |---|---|
-| [Micro Swiss NG REVO pour Ender 5 / 5 Pro / 5 Plus](https://www.3dprima.com/spare-parts-accessories/upgrades/extruder-upgrades/micro-swiss-ng-revo-direct-drive-extruder-for-creality-ender-5-5-pro-5-plus_29066_10994) | **Commandé**. Remplace le direct drive actuel et apporte l'extrudeur NG avec hotend E3D Revo et HeaterCore 24 V. |
+| [Micro Swiss NG REVO pour Ender 5 / 5 Pro / 5 Plus](https://www.3dprima.com/spare-parts-accessories/upgrades/extruder-upgrades/micro-swiss-ng-revo-direct-drive-extruder-for-creality-ender-5-5-pro-5-plus_29066_10994) | **Installé**. Vérifier le câblage, le capteur et les réglages avant chauffe. |
 | [Pack de buses E3D RapidChange Revo en laiton](https://www.3dprima.com/spare-parts-accessories/manufacturers/e3d/e3d-rapidchange-revo-brass-1-75mm-variety-nozzle-pack_27710_9171) | **Commandé**. Buses de 0,25, 0,60 et 0,80 mm ; elles sont spécifiques au système Revo. |
 
-Après réception, vérifier que les deux commandes sont complètes et que le kit est bien la version Ender 5/5 Pro. Le montage et les réglages ci-dessous ne s'appliquent qu'après installation.
+Le statut de réception du pack de buses n'est pas confirmé ; vérifier le diamètre de la buse effectivement montée.
 
 ## Sommaire
 
@@ -64,17 +70,18 @@ Après réception, vérifier que les deux commandes sont complètes et que le ki
 | Axe Z | Plateau en porte-à-faux **renforcé par des jambes de force**, 2 tiges lisses, 1 vis trapézoïdale | Une seule vis d'entraînement ; le défaut de planéité restant est compensé par le maillage |
 | Nivellement | **BLTouch** | Décalages et maillage à calibrer |
 | Extrusion | **Direct drive** | Tête plus lourde : accélérations à revalider par l'Input Shaper |
-| Hotend | Hotend actuel jusqu'au montage du **Micro Swiss NG REVO commandé** | Vérifier le hotend actuel avant de dépasser 240 °C. Le Revo livré avec le NG utilise son HeaterCore 24 V et est prévu jusqu'à 300 °C avec le capteur adapté. |
-| Carte mère | Creality V4.2.2 (TMC2208) ou V4.2.7 (TMC2225), 32 bits | Pilotes en mode autonome, non réglables par logiciel |
-| Firmware | Marlin Creality | Accélérations basses (~500 mm/s²), pas de compensation de résonance |
+| Hotend | **Micro Swiss NG REVO installé**, thermistance Creality 100K confirmée | Vérifier les limites du HeaterCore et calibrer avant utilisation. |
+| Surface d'impression | **Plateau en verre Creality installé** | Refaire le décalage Z et le nivellement ; vérifier la tenue et le dégagement des fixations. |
+| Carte mère | **Creality V4.2.2**, STM32F103RET6 | Pilotes et câblage à vérifier sur la carte |
+| Firmware | **Klipper flashé et communication série vérifiée** | Configuration de l'imprimante et calibrations encore nécessaires |
 
-À vérifier avant de commencer : **ouvrir le boîtier électronique et lire la référence de la carte**. Les tout premiers exemplaires (2019) ont une carte 8 bits V1.1.5 ; la procédure de flashage Klipper est alors différente.
+La référence **STM32F103RET6** a été relevée sur la puce. Le BLTouch fonctionnait avant les modifications ; les photos montrent cinq fils sur le connecteur dédié `BL_T`. Vérifier le fonctionnement de la sonde sous Klipper avant le homing Z.
 
 Trois leviers apportent l'essentiel du gain :
 
-1. **Klipper sur le laptop** : vitesse, qualité, confort d'utilisation, pour 0 €. C'est le levier qui reste à actionner.
+1. **Klipper sur le laptop** : installé avec Moonraker et Mainsail ; l'imprimante communique en série mais reste à configurer.
 2. **Rigidifier le plateau** : fait (jambes de force), complété par le BLTouch.
-3. **Extrusion** : direct drive actuel installé ; le Micro Swiss NG REVO commandé apportera le nouvel extrudeur et un hotend tout métal. Le débit restera à mesurer après montage.
+3. **Extrusion** : Micro Swiss NG REVO installé ; calibrations et mesure du débit restent à faire.
 
 ---
 
@@ -84,7 +91,7 @@ Trois leviers apportent l'essentiel du gain :
 - **Borniers à vis** : les fils étamés d'origine se desserrent en chauffant. Couper l'étamage et sertir des **embouts de câblage**, puis resserrer.
 - **Connecteur du lit** : contrôler qu'il n'a pas bruni. Ajouter un serre-câble pour que le câble ne travaille pas au niveau des soudures.
 - **Sélecteur de tension de l'alimentation** : vérifier qu'il est sur 230 V.
-- **PTFE** : au-delà de 240 à 250 °C il se dégrade et dégage des fumées toxiques. Limiter `max_temp` à 250 tant que le hotend contient du PTFE jusqu'à la buse. Vérifier ce point sur le direct drive installé : certains sont tout métal, d'autres non.
+- **Température** : le Revo standard est donné jusqu'à 300 °C, mais vérifier la référence du HeaterCore et de sa thermistance ainsi que les limites de chaque composant avant de modifier `max_temp`.
 - **Faisceau de la tête** : avec le direct drive et le BLTouch, davantage de fils bougent avec la tête. Les brider près de la tête (décharge de traction) et vérifier qu'ils ne frottent ni ne se tendent sur toute la course.
 - **Détecteur de fumée** au-dessus de l'imprimante, et prise connectée pour couper l'alimentation à distance.
 - **Batterie du laptop** : si elle est gonflée, la retirer et faire tourner le laptop sur secteur.
@@ -105,7 +112,8 @@ Trois leviers apportent l'essentiel du gain :
 - **Arrivée du filament** : avec le direct drive, le long tube Bowden n'a plus lieu d'être. Vérifier que le filament arrive par le haut sans coude serré et que la bobine se déroule sans tirer sur la tête.
 - **Jambes de force** : faire monter et descendre le plateau sur toute la course, d'abord à la main moteurs coupés, pour vérifier l'absence de point dur. Si le plateau force, desserrer les jambes, laisser le chariot s'aligner sur les tiges, resserrer.
 - **Tête** : aucun jeu sur le direct drive ni sur le support du BLTouch en tirant à la main. Pointe de la sonde rentrée : plus haute que la buse. Pointe sortie : plus basse que la buse.
-- **Buse** : resserrer à chaud (environ 230 °C), sans forcer.
+- **Buse Revo** : changer et serrer à la main uniquement après refroidissement complet, selon la notice E3D ; ne pas appliquer la procédure de serrage à chaud d'une buse classique.
+- **Verre** : vérifier que les fixations ne gênent ni la tête ni la sonde ; refaire le décalage Z avant impression, car la hauteur du plateau a changé.
 - **Support** : poser l'imprimante sur une surface lourde et rigide (dalle béton sur mousse) ; cela réduit le bruit et les vibrations parasites.
 
 ---
@@ -135,7 +143,9 @@ Klipper déporte les calculs sur un ordinateur ; la carte de l'imprimante ne fai
 
 ### 4.2 Klipper, Moonraker et l'interface web
 
-Le script KIAUH installe tout par menu :
+**Déjà installés sur le portable** avec KIAUH : Klipper, Moonraker et Mainsail. L'interface est disponible à [http://192.168.10.111/](http://192.168.10.111/).
+
+Pour une réinstallation éventuelle, le script KIAUH installe tout par menu :
 
 ```bash
 sudo apt update && sudo apt install -y git
@@ -151,6 +161,8 @@ Installer dans l'ordre : **Klipper**, **Moonraker**, **Mainsail** (ou Fluidd). E
 
 ### 4.3 Flasher la carte (V4.2.2 / V4.2.7)
 
+**La carte V4.2.2 et la puce STM32F103RET6 sont confirmées.** L'utilisateur a flashé le firmware compilé sur le portable ; une connexion série a identifié Klipper `v0.14.0-8-gf7e0207c` sur `stm32f103xe`. Cela confirme la communication du firmware, pas encore la configuration ni la sécurité des mouvements. Les paramètres ci-dessous correspondent au profil officiel Ender 5 Pro 2020 et supposent le bootloader Creality d'origine. Pour un futur flashage, disposer d'un firmware de retour compatible avec la carte et le BLTouch.
+
 ```bash
 cd ~/klipper
 make menuconfig
@@ -164,24 +176,31 @@ make
 
 1. Copier `out/klipper.bin` sur une carte SD formatée en FAT32.
 2. Le renommer avec un nom **différent du dernier fichier flashé** et finissant par `.bin` (par exemple `klipper-2026-11-27.bin`).
-3. Éteindre l'imprimante, insérer la carte, rallumer, attendre une dizaine de secondes.
+3. Débrancher l'USB, éteindre l'imprimante, insérer la carte, rallumer, attendre une dizaine de secondes. Suivre la procédure propre à la carte ; reconnecter l'USB ensuite.
 
 L'écran d'origine reste vide tant que Klipper n'est pas configuré ; c'est normal.
 
 ### 4.4 Connexion
 
-Relier le laptop à l'imprimante en USB, puis :
+1. Utiliser un **câble USB de données**, adapté à la prise de la carte de l'imprimante (souvent micro-USB sur les cartes 4.2.x ; vérifier la prise), pas un câble de charge uniquement.
+2. Imprimante éteinte, raccorder le câble entre son port USB et le portable. Allumer l'imprimante avec son alimentation habituelle et laisser le portable sur secteur.
+3. Ouvrir [Mainsail](http://192.168.10.111/) sur le réseau local. Un périphérique USB détecté ne signifie pas que Klipper est prêt : le firmware de la carte et la configuration doivent également correspondre.
+4. Sur le portable Linux, relever le chemin série :
 
 ```bash
 ls /dev/serial/by-id/*
 ```
 
-Reporter le chemin dans la section `[mcu]` de `printer.cfg`. Partir du fichier fourni par Klipper : `~/klipper/config/printer-creality-ender5pro-2020.cfg`.
+Reporter le chemin réel dans la section `[mcu]` de `printer.cfg` **après** identification et flashage correct de la carte. Vérifier à nouveau le chemin après flashage : il peut changer. Le fichier préparé dans `~/ender-5-klipper/` contient des valeurs à confirmer ; suivre son [guide de mise en service](./klipper/README.md).
+
+Chemin détecté après flashage : `/dev/serial/by-id/usb-1a86_USB_Serial-if00-port0`. La configuration provisoire a été chargée et les températures à froid sont redevenues plausibles après resserrage d'un raccord de thermistance. Après vérification de la configuration, **tester le BLTouch avant tout `G28` en Z**, puis calibrer le Z pour le nouveau plateau avant toute impression. Rester prêt à couper l'alimentation en cas de mouvement inattendu.
+
+Lors du test BLTouch, l'utilisateur n'a constaté aucun mouvement de la pointe et la LED clignotait en rouge. Le journal contient une erreur de remontée de la sonde. **Ne pas faire de homing Z** : couper l'alimentation et débrancher l'USB avant de contrôler la sonde et son câblage.
 
 Problèmes courants :
 
-- **Aucun périphérique listé sous Ubuntu** : le paquet `brltty` accapare la puce série CH340. `sudo apt remove brltty`, puis rebrancher.
-- **La carte reste alimentée par l'USB imprimante éteinte** : masquer la broche 5 V du câble USB avec un morceau d'adhésif.
+- **Aucun périphérique listé** : vérifier l'alimentation, le connecteur et essayer un autre câble de données ; contrôler si le port apparaît au branchement. Le chemin `/dev/serial/by-id/` peut être absent selon le matériel.
+- **La carte reste alimentée par l'USB imprimante éteinte** : débrancher l'USB avant tout flashage par carte SD ; utiliser au besoin un câble adapté qui bloque l'alimentation 5 V, sans modifier la carte.
 
 Le retour au firmware d'origine reste possible à tout moment en flashant le `.bin` Creality par carte SD.
 
@@ -191,7 +210,7 @@ Le retour au firmware d'origine reste possible à tout moment en flashant le `.b
 
 ### 5.1 Ajouts à `printer.cfg`
 
-Valeurs de départ prudentes, à affiner avec les calibrations ci-dessous. Elles tiennent compte du BLTouch et du direct drive.
+Exemples à adapter et à vérifier avant utilisation. Les décalages X/Y ont été mesurés par l'utilisateur ; le Z et la zone de maillage restent à calibrer. Tester le BLTouch avant tout homing Z.
 
 ```ini
 [printer]
@@ -203,7 +222,7 @@ max_z_velocity: 5
 max_z_accel: 100
 
 [extruder]
-max_temp: 250              # hotend actuel; voir réglages Revo après montage
+max_temp: 250              # limite provisoire ; vérifier les caractéristiques du Revo
 pressure_advance: 0.0      # à calibrer
 
 [firmware_retraction]
@@ -219,8 +238,8 @@ resolution: 0.1
 [bltouch]
 sensor_pin: ^PB1
 control_pin: PB0
-x_offset: 0                # à mesurer : position de la sonde par rapport à la buse
-y_offset: 0
+x_offset: -44              # mesures utilisateur à confirmer
+y_offset: -14
 z_offset: 0                # à calibrer avec PROBE_CALIBRATE
 
 [safe_z_home]
@@ -231,7 +250,7 @@ z_hop: 10
 speed: 120
 horizontal_move_z: 5
 mesh_min: 20, 20           # coordonnées de la sonde, pas de la buse
-mesh_max: 200, 200
+mesh_max: 170, 200         # provisoire ; vérifier les limites réelles
 probe_count: 5, 5
 
 [screws_tilt_adjust]       # position de la buse quand la sonde est au-dessus de chaque vis
@@ -246,12 +265,22 @@ Modifications à faire dans les sections existantes du fichier de base :
 
 - **`[stepper_z]`** : remplacer `endstop_pin: ^PA7` par `endstop_pin: probe:z_virtual_endstop`, supprimer la ligne `position_endstop`, ajouter `position_min: -3`.
 - **Après montage du Micro Swiss NG REVO**, régler `rotation_distance: 8` comme valeur de départ (400 pas/mm avec moteur 200 pas et 16 micropas), puis calibrer par extrusion lente de 100 mm. Cette valeur est spécifique à l'extrudeur NG : ne pas réutiliser celle de l'extrudeur précédent ni l'exemple d'un Sprite.
-- **`[extruder]`, capteur de température** : le HeaterCore Revo standard utilise `sensor_type: ATC Semitec 104NT-4-R025H42G`. Après son installation, remplacer le type de capteur de l'ancien hotend par celui correspondant au HeaterCore effectivement livré. Régler `max_temp: 300` uniquement avec ce HeaterCore et cette thermistance ; ne jamais dépasser la limite de la pièce la moins bien classée.
+- **`[extruder]`, capteur de température** : l'utilisateur confirme une thermistance Creality 100K. Le modèle utilise `sensor_type: EPCOS 100K B57560G104F`, comme le profil Klipper officiel de l'Ender 5 Pro 2020, et `max_temp: 250` provisoirement. Avant toute chauffe ou augmentation de cette limite, vérifier les températures à froid et les limites du HeaterCore et des autres composants.
 - **Tension du HeaterCore** : le kit commandé comprend un HeaterCore 24 V ; raccorder conformément à sa notice et au schéma de la carte. Vérifier la tension de l'alimentation avant mise sous tension.
 - **`[extruder]`, `dir_pin`** : si l'extrudeur tourne à l'envers, ajouter ou retirer le `!`.
 - **Courant du moteur d'extrudeur** : les direct drive utilisent souvent un petit moteur qui demande moins de courant que celui d'origine. Sur la carte Creality, il se règle au potentiomètre (Vref) ; suivre la valeur du fabricant, sinon le moteur chauffe.
 
 Les broches `PB1` et `PB0` sont celles du connecteur BLTouch à 5 broches des cartes V4.2.2 et V4.2.7. Si les deux fils de signal de la sonde sont branchés sur le connecteur de fin de course Z, utiliser `sensor_pin: ^PA7`.
+
+#### Mesurer les décalages X/Y du BLTouch
+
+1. Imprimante froide et hors tension, secteur et USB débranchés, vérifier que la buse et la sonde sont dégagées du plateau. Ne pas forcer sur la pointe du BLTouch.
+2. Avec une règle ou un pied à coulisse, repérer le centre de la buse et l'axe de la pointe du BLTouch vus de dessus. Mesurer séparément en millimètres l'écart parallèle à X, puis l'écart parallèle à Y : ne pas mesurer la diagonale. Utiliser une équerre ou reporter les axes sur du papier si l'accès est difficile.
+3. Noter la position **de la sonde par rapport à la buse** : à droite = X positif, à gauche = X négatif ; vers l'arrière = Y positif, vers l'avant = Y négatif. Par exemple, une sonde 35 mm à gauche et 10 mm vers l'avant donne `x_offset: -35` et `y_offset: -10`. Ce ne sont que des exemples.
+4. Reporter les mesures dans `[bltouch]`. Elles serviront aussi à vérifier l'accessibilité du centre de homing, des vis et des limites du maillage. Confirmer les directions des axes lors des tests de mise en service.
+5. Le `z_offset` est une mesure différente : après validation du câblage, des fins de course et du BLTouch, le calibrer avec `PROBE_CALIBRATE`, sous surveillance. Ne pas reprendre l'ancien Z après le changement de tête et de plateau.
+
+Mesures fournies : **X −44 mm, Y −14 mm**. Avec une limite X de buse supposée à 220 mm, la sonde ne peut atteindre que X 176 mm : le modèle utilise provisoirement `mesh_max: 170, 200`, à vérifier sur la machine. Ces mesures à la règle pourront être affinées selon la [procédure Klipper](https://www.klipper3d.org/Probe_Calibrate.html#calibrating-probe-x-and-y-offsets), une fois la sonde et les déplacements vérifiés. Le G-code de la notice Micro Swiss règle les pas de l'extrudeur, pas les décalages de la sonde.
 
 Macro de démarrage (l'origine de l'Ender 5 est à l'arrière droit, en X220 Y220) :
 
@@ -323,8 +352,7 @@ D'origine, on imprime vers 50 à 60 mm/s avec 500 mm/s² d'accélération. Aprè
 
 | Amélioration | État | Apport | Coût |
 |---|---|---|---|
-| **Direct drive actuel** | **Installé** ; Micro Swiss NG REVO commandé | TPU, rétractions courtes (0,5 à 1,5 mm), Pressure Advance faible | — |
-| **Micro Swiss NG REVO** | **Commandé, pas encore installé** | Extrudeur direct drive et hotend tout métal E3D Revo, HeaterCore 24 V, compatible Ender 5/5 Pro | Voir commande ci-dessus |
+| **Direct drive et Micro Swiss NG REVO** | **Installés** ; calibration à faire | TPU, rétractions courtes et hotend E3D Revo | Voir achat ci-dessus |
 | **Pack de buses Revo en laiton** | **Commandé** : 0,25 / 0,60 / 0,80 mm | Détail (0,25), pièces fonctionnelles (0,60), lignes plus larges (0,80) ; buses interchangeables à froid et à la main | Voir commande ci-dessus |
 | **Buse Revo haut débit** | À envisager seulement si le test de débit le justifie | Augmente le débit ; vérifier la compatibilité avec le Revo et le HeaterCore du kit | Variable |
 | **Buse acier trempé** | Selon besoin | Filaments chargés (carbone, phosphorescent, bois) | 5 à 25 € |
@@ -349,6 +377,7 @@ C'était le point faible de l'Ender 5 ; les jambes de force et le BLTouch en tra
 
 - **Jambes de force du plateau** — *installé*. Elles suppriment l'affaissement à l'avant. Après la pose : vérifier la course Z ([section 3](#3-remise-à-niveau-mécanique-gratuit)) et refaire entièrement le nivellement, l'ancien réglage des vis n'est plus valable.
 - **BLTouch** — *installé*. Configuration dans la [section 5.1](#51-ajouts-à-printercfg), mise en service dans la [section 5.2](#52-ordre-de-calibration). La sonde ne remplace pas le réglage des vis : `SCREWS_TILT_CALCULATE` indique de combien tourner chaque molette, et le maillage ne compense que le défaut restant.
+- **Plateau en verre Creality** — *installé*. Refaire le réglage des vis, le `z_offset` et le maillage avec le verre en place ; vérifier que la sonde et la buse évitent les pinces. Laisser refroidir avant de décoller une pièce, sans forcer sur le verre.
 - **Entretoises silicone** ou ressorts raides à la place des ressorts d'origine : le réglage tient des semaines.
 - **Plaque acier ressort PEI** (texturée ou lisse) sur base magnétique : meilleure accroche, décollage facile.
 - **Isolation sous le lit** (liège ou mousse aluminisée adhésive) : chauffe plus rapide, moins de consommation.
@@ -381,7 +410,7 @@ C'était le point faible de l'Ender 5 ; les jambes de force et le BLTouch en tra
 
 - **Conduit à double sortie avec ventilateur radial 5015** (Hero Me, Satsana ou conception maison) : meilleurs ponts et surplombs, indispensable pour imprimer vite en PLA.
 - À imprimer en **PETG ou ASA**, pas en PLA (proximité du bloc chauffant).
-- Choisir ou dessiner un conduit **compatible avec le Micro Swiss NG REVO après son montage** et qui laisse la place au BLTouch. Tout changement de conduit qui déplace la sonde impose de refaire ses décalages.
+- Choisir ou dessiner un conduit **compatible avec le Micro Swiss NG REVO installé** et qui laisse la place au BLTouch. Tout changement de conduit qui déplace la sonde impose de refaire ses décalages.
 
 ### Bruit
 
@@ -455,8 +484,9 @@ Avant de couper : relever les cotes sur la machine, les Ender 5, 5 Pro et 5 Plus
 
 ### Étape 1 — Le laptop, 0 €
 
-- [ ] Linux + KIAUH + Klipper + Moonraker + Mainsail
-- [ ] Flashage de la carte, `printer.cfg` adapté au BLTouch et au direct drive ([section 5.1](#51-ajouts-à-printercfg)), macros
+- [x] Linux + KIAUH + Klipper + Moonraker + Mainsail
+- [x] Flashage de la carte et communication série Klipper vérifiée
+- [ ] `printer.cfg` adapté au BLTouch et au direct drive ([section 5.1](#51-ajouts-à-printercfg)), macros
 - [ ] Calibrations 1 à 13 de la [section 5.2](#52-ordre-de-calibration)
 - [ ] OrcaSlicer configuré, webcam, KlipperScreen
 
@@ -465,14 +495,15 @@ Avant de couper : relever les cotes sur la machine, les Ender 5, 5 Pro et 5 Plus
 - [x] Jambes de force du plateau
 - [x] Sonde de nivellement (BLTouch)
 - [ ] Accéléromètre USB, puis Input Shaper (prioritaire depuis le direct drive)
-- [ ] Entretoises silicone + plaque PEI
+- [x] Plateau en verre Creality
+- [ ] Entretoises silicone ; plaque PEI en option si le verre ne convient pas
 - [ ] Conduit 5015
 - [ ] Embouts de câblage, chaussette silicone, buses de rechange
 
 ### Étape 3 — Matériaux et débit, 50 à 150 €
 
-- [x] Direct drive actuel
-- [ ] Installer le Micro Swiss NG REVO (**commandé**), vérifier le moteur, le capteur de température et le BLTouch
+- [x] Direct drive et hotend Micro Swiss NG REVO installés
+- [ ] Vérifier le moteur, le capteur de température et le BLTouch ; recalibrer le Z avec le plateau en verre
 - [ ] Installer les buses Revo 0,25 / 0,60 / 0,80 mm (**commandées**) et créer les profils de diamètre correspondants
 - [ ] Buse haut débit
 - [ ] Enceinte + filtration
