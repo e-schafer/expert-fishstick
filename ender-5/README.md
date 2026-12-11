@@ -12,8 +12,8 @@ Mise à jour du 11 décembre 2026.
 |---|---|
 | Jambes de force du plateau | **Installé** |
 | Direct drive et hotend Micro Swiss NG REVO | **Installés** ; réglages et contrôles à faire |
-| BLTouch | **Installé** ; cinq fils visibles sur `BL_T`, décalages mesurés X −44 / Y −14 mm ; sonde en défaut lors du test |
-| Plateau en verre Creality | **Installé** ; nivellement et décalage Z à refaire |
+| BLTouch | **Installé** ; cinq fils visibles sur `BL_T`, décalages mesurés X −44 / Y −14 mm ; tests manuels de la pointe et du signal réussis |
+| Plateau en verre Creality | **Installé** ; Z calibré, maillages à froid et à 60 °C enregistrés ; réglage des vis à vérifier |
 | Carte mère | **Creality V4.2.2**, microcontrôleur **STM32F103RET6** confirmés |
 | Klipper, Moonraker et Mainsail sur le laptop | **Installés** ; configuration provisoire chargée, lectures de température à froid à nouveau plausibles |
 
@@ -68,10 +68,10 @@ Le statut de réception du pack de buses n'est pas confirmé ; vérifier le diam
 | Volume | 220 × 220 × 300 mm | — |
 | Cinématique | Cartésienne, châssis cubique, le plateau ne bouge qu'en Z | Le portique X (avec son moteur) est lourd à déplacer en Y |
 | Axe Z | Plateau en porte-à-faux **renforcé par des jambes de force**, 2 tiges lisses, 1 vis trapézoïdale | Une seule vis d'entraînement ; le défaut de planéité restant est compensé par le maillage |
-| Nivellement | **BLTouch** | Décalages et maillage à calibrer |
+| Nivellement | **BLTouch** | Z calibré et maillages à froid et à chaud enregistrés ; X/Y et réglage des vis à confirmer |
 | Extrusion | **Direct drive** | Tête plus lourde : accélérations à revalider par l'Input Shaper |
 | Hotend | **Micro Swiss NG REVO installé**, thermistance Creality 100K confirmée | Vérifier les limites du HeaterCore et calibrer avant utilisation. |
-| Surface d'impression | **Plateau en verre Creality installé** | Refaire le décalage Z et le nivellement ; vérifier la tenue et le dégagement des fixations. |
+| Surface d'impression | **Plateau en verre Creality installé** | Décalage Z calibré ; vérifier le nivellement, la tenue et le dégagement des fixations. |
 | Carte mère | **Creality V4.2.2**, STM32F103RET6 | Pilotes et câblage à vérifier sur la carte |
 | Firmware | **Klipper flashé et communication série vérifiée** | Configuration de l'imprimante et calibrations encore nécessaires |
 
@@ -113,7 +113,7 @@ Trois leviers apportent l'essentiel du gain :
 - **Jambes de force** : faire monter et descendre le plateau sur toute la course, d'abord à la main moteurs coupés, pour vérifier l'absence de point dur. Si le plateau force, desserrer les jambes, laisser le chariot s'aligner sur les tiges, resserrer.
 - **Tête** : aucun jeu sur le direct drive ni sur le support du BLTouch en tirant à la main. Pointe de la sonde rentrée : plus haute que la buse. Pointe sortie : plus basse que la buse.
 - **Buse Revo** : changer et serrer à la main uniquement après refroidissement complet, selon la notice E3D ; ne pas appliquer la procédure de serrage à chaud d'une buse classique.
-- **Verre** : vérifier que les fixations ne gênent ni la tête ni la sonde ; refaire le décalage Z avant impression, car la hauteur du plateau a changé.
+- **Verre** : vérifier que les fixations ne gênent ni la tête ni la sonde ; refaire le décalage Z si la hauteur du plateau change.
 - **Support** : poser l'imprimante sur une surface lourde et rigide (dalle béton sur mousse) ; cela réduit le bruit et les vibrations parasites.
 
 ---
@@ -195,7 +195,16 @@ Reporter le chemin réel dans la section `[mcu]` de `printer.cfg` **après** ide
 
 Chemin détecté après flashage : `/dev/serial/by-id/usb-1a86_USB_Serial-if00-port0`. La configuration provisoire a été chargée et les températures à froid sont redevenues plausibles après resserrage d'un raccord de thermistance. Après vérification de la configuration, **tester le BLTouch avant tout `G28` en Z**, puis calibrer le Z pour le nouveau plateau avant toute impression. Rester prêt à couper l'alimentation en cas de mouvement inattendu.
 
-Lors du test BLTouch, l'utilisateur n'a constaté aucun mouvement de la pointe et la LED clignotait en rouge. Le journal contient une erreur de remontée de la sonde. **Ne pas faire de homing Z** : couper l'alimentation et débrancher l'USB avant de contrôler la sonde et son câblage.
+Lors d'un premier test BLTouch, la pointe ne bougeait pas et la LED clignotait. Après une coupure d'alimentation, l'autotest et les commandes de sortie/rentrée ont fonctionné ; le signal est passé de `open` à `TRIGGERED` par contact manuel. La cause du premier défaut reste inconnue.
+
+Les moteurs et les fins de course X/Y ont ensuite été testés, et les homings X et Y séparés se sont arrêtés normalement selon l'utilisateur. Le Z a été calibré et `z_offset = 2.100` est enregistré dans la configuration active du portable. Après le redémarrage, aucun axe n'est actuellement initialisé. **Attention : tant que Z n'est pas initialisé, chaque `G28`, même limité à X ou Y, commande d'abord un déplacement Z de 10 mm avec la configuration actuelle.** Vérifier que le plateau peut descendre librement avant chaque commande.
+
+Deux maillages sont enregistrés sur la zone sondée X 20–170 / Y 20–200 mm :
+
+- `default_a_froid` : **5 × 5 à froid**, valeurs de 0,010 à 0,140 mm, soit 0,130 mm d'écart.
+- `default` : **7 × 7 avec plateau à 60 °C**, valeurs de −0,03125 à 0,17125 mm, soit 0,2025 mm d'écart. Le profil a été chargé et la chauffe coupée après la mesure.
+
+Après redémarrage, charger le profil adapté avant utilisation ; la macro `START_PRINT` préparée charge `default`. La configuration de base conserve `probe_count: 5, 5` : un nouveau maillage sans paramètre repassera à 5 × 5. Vérifier le réglage des vis et refaire le Z et les maillages si ce réglage change. Les deux écarts ne sont pas strictement comparables : la température et le nombre de points diffèrent.
 
 Problèmes courants :
 
@@ -210,7 +219,7 @@ Le retour au firmware d'origine reste possible à tout moment en flashant le `.b
 
 ### 5.1 Ajouts à `printer.cfg`
 
-Exemples à adapter et à vérifier avant utilisation. Les décalages X/Y ont été mesurés par l'utilisateur ; le Z et la zone de maillage restent à calibrer. Tester le BLTouch avant tout homing Z.
+Exemples à adapter et à vérifier avant utilisation. Les décalages X/Y ont été mesurés par l'utilisateur ; le Z et les maillages ont été enregistrés sur le portable. Ne pas remplacer le `printer.cfg` actif et son bloc `SAVE_CONFIG` par cet exemple. Tester le BLTouch avant tout homing Z.
 
 ```ini
 [printer]
@@ -240,7 +249,7 @@ sensor_pin: ^PB1
 control_pin: PB0
 x_offset: -44              # mesures utilisateur à confirmer
 y_offset: -14
-z_offset: 0                # à calibrer avec PROBE_CALIBRATE
+z_offset: 0                # exemple uniquement ; Z actif calibré dans SAVE_CONFIG
 
 [safe_z_home]
 home_xy_position: 110, 110 # centre du lit, corrigé des décalages de la sonde
@@ -377,7 +386,7 @@ C'était le point faible de l'Ender 5 ; les jambes de force et le BLTouch en tra
 
 - **Jambes de force du plateau** — *installé*. Elles suppriment l'affaissement à l'avant. Après la pose : vérifier la course Z ([section 3](#3-remise-à-niveau-mécanique-gratuit)) et refaire entièrement le nivellement, l'ancien réglage des vis n'est plus valable.
 - **BLTouch** — *installé*. Configuration dans la [section 5.1](#51-ajouts-à-printercfg), mise en service dans la [section 5.2](#52-ordre-de-calibration). La sonde ne remplace pas le réglage des vis : `SCREWS_TILT_CALCULATE` indique de combien tourner chaque molette, et le maillage ne compense que le défaut restant.
-- **Plateau en verre Creality** — *installé*. Refaire le réglage des vis, le `z_offset` et le maillage avec le verre en place ; vérifier que la sonde et la buse évitent les pinces. Laisser refroidir avant de décoller une pièce, sans forcer sur le verre.
+- **Plateau en verre Creality** — *installé*. Le Z et les maillages à froid et à 60 °C ont été enregistrés avec le verre en place ; vérifier le réglage des vis et refaire le Z et les maillages si nécessaire. Vérifier que la sonde et la buse évitent les pinces. Laisser refroidir avant de décoller une pièce, sans forcer sur le verre.
 - **Entretoises silicone** ou ressorts raides à la place des ressorts d'origine : le réglage tient des semaines.
 - **Plaque acier ressort PEI** (texturée ou lisse) sur base magnétique : meilleure accroche, décollage facile.
 - **Isolation sous le lit** (liège ou mousse aluminisée adhésive) : chauffe plus rapide, moins de consommation.
@@ -434,13 +443,21 @@ Le châssis cubique se ferme facilement avec des panneaux (PMMA, polycarbonate, 
 ## 10. Slicer et filament
 
 - **OrcaSlicer** : profils Klipper, envoi direct vers Mainsail/Fluidd et tests de calibration intégrés (température, débit, Pressure Advance, débit volumétrique maximal, rétraction).
-- G-code de démarrage à saisir dans OrcaSlicer :
+- Profils OrcaSlicer sauvegardés : [0,4 mm](orca_profiles/Ender-5-Pro-Klipper-NG-Revo.orca_printer), [0,25 mm](orca_profiles/Ender-5-Pro-Klipper-NG-Revo-0.25.orca_printer), [0,6 mm](orca_profiles/Ender-5-Pro-Klipper-NG-Revo-0.6.orca_printer) et [0,8 mm](orca_profiles/Ender-5-Pro-Klipper-NG-Revo-0.8.orca_printer). Importer les bundles et sélectionner le profil correspondant à la buse physique et au filament. Ils conservent le volume prudent de 200 × 200 × 200 mm ; les limites Klipper sont 220 × 220 × 300 mm, à ne pas utiliser avant vérification des courses et dégagements.
+- Après chaque changement de buse, machine à l'arrêt, adapter aussi `nozzle_diameter` dans la section `[extruder]` du `printer.cfg` actif et redémarrer Klipper. Revérifier le Z-offset et le maillage, puis recalibrer le débit, le débit volumétrique maximal et le Pressure Advance. Les valeurs des profils sont des points de départ, pas des mesures.
+- G-code de démarrage du profil :
 
   ```gcode
+  G90
+  M83
+  M104 S0
+  M140 S0
   START_PRINT BED=[bed_temperature_initial_layer_single] HOTEND=[nozzle_temperature_initial_layer]
   ```
 
-  et `END_PRINT` en G-code de fin.
+  Le profil utilise `END_PRINT` en G-code de fin et une rétraction de départ de 1 mm à 35 mm/s, à calibrer. Les profils PETG et ABS démarrent respectivement à 240 et 245 °C pour rester sous la limite provisoire de 250 °C ; vérifier la plage indiquée sur la bobine et les températures de plateau dans Orca.
+- Le maillage `default` a été réalisé à 60 °C et la sonde n'a mesuré que X 20–170 / Y 20–200 mm : hors de cette zone, Klipper extrapole. Pour une autre température de plateau, refaire et enregistrer un maillage adapté avant l'impression.
+- Avant toute impression, vérifier la ventilation du hotend, les chauffages, l'extrusion et la fixation du plateau en verre. Les macros commandent la chauffe, un homing avec déplacement Z de 10 mm, une purge à Y 5 et un parcage à X/Y 220 : vérifier les dégagements et surveiller la machine. La purge reste fixée à Z 0,3 mm, y compris avec la buse de 0,25 mm : surveiller son adhérence et arrêter en cas d'accumulation. Avec le PETG sur verre, utiliser une couche de séparation adaptée et laisser refroidir avant décollement.
 - Activer l'**étiquetage des objets** (pour `EXCLUDE_OBJECT`) et l'**arc fitting**.
 - Renseigner le **débit volumétrique maximal** mesuré : le slicer bride alors lui-même la vitesse, sans sous-extrusion.
 - Laisser le slicer gérer les accélérations par type de trajet (périmètres extérieurs plus doux que le remplissage).

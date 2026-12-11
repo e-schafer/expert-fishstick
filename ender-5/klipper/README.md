@@ -15,9 +15,13 @@ Moonraker et Mainsail créent leurs propres configurations à l'installation; el
 
 Klipper, Moonraker et Mainsail sont installés sur le portable. Mainsail répond à [http://192.168.10.111/](http://192.168.10.111/). Après une mise en sécurité due à une lecture de buse d'environ −44 °C (`ADC out of range`), l'utilisateur a resserré un raccord de thermistance ; la reconnexion a permis de lire environ 20 °C pour la buse et le plateau. Les consignes et puissances étaient à zéro ; poursuivre les contrôles avant toute chauffe.
 
-Une copie des modèles est disponible dans `~/ender-5-klipper/` et une configuration provisoire a été installée dans `~/printer_data/config/`. Elle doit être vérifiée et adaptée avant utilisation. Le Micro Swiss NG REVO et un plateau en verre Creality sont installés ; le décalage Z et le maillage restent à recalibrer.
+Une copie des modèles est disponible dans `~/ender-5-klipper/` et une configuration provisoire a été installée dans `~/printer_data/config/`. Le Z a été calibré : `z_offset = 2.100` est enregistré dans la configuration active du portable, pas dans le modèle local. Sur X 20–170 / Y 20–200 mm, le profil `default_a_froid` contient un maillage 5 × 5 à froid (écart 0,130 mm) et `default` un maillage 7 × 7 à 60 °C (écart 0,2025 mm). Le profil à chaud a été chargé et la chauffe coupée.
 
-Le test BLTouch n'est pas validé : l'utilisateur a observé une LED rouge clignotante et aucun mouvement de la pointe ; le journal contient une erreur de remontée de sonde. Débrancher secteur et USB avant de contrôler la sonde et son câblage. Ne pas faire de homing Z.
+Après redémarrage, le profil doit être chargé avant utilisation ; la macro `START_PRINT` préparée charge `default`. Le réglage de base reste `probe_count: 5, 5` : pour un nouveau 7 × 7, utiliser `BED_MESH_CALIBRATE PROBE_COUNT=7,7`. Vérifier le réglage des vis ; s'il change, refaire la calibration Z puis les maillages.
+
+Après un premier défaut avec LED clignotante, l'autotest et les commandes de sortie/rentrée de la pointe ont fonctionné après coupure d'alimentation. Le signal est passé de `open` à `TRIGGERED` au contact manuel ; la pointe est ensuite rentrée avec LED rouge fixe. La cause du premier défaut reste inconnue.
+
+Les mouvements des moteurs et les fins de course X/Y ont ensuite été testés. Les homings X et Y séparés se sont arrêtés normalement selon l'utilisateur. Le Z a été calibré, mais après le redémarrage aucun axe n'est actuellement initialisé.
 
 ## Compatibilité à confirmer avant installation
 
@@ -29,6 +33,8 @@ Le test BLTouch n'est pas validé : l'utilisateur a observé une LED rouge clign
 ## Installation des fichiers
 
 Klipper, Moonraker et Mainsail sont déjà installés avec KIAUH. Pour configurer l'imprimante :
+
+La configuration active contient désormais une calibration Z enregistrée. Ne pas l'écraser avec le modèle : sauvegarder notamment son bloc `SAVE_CONFIG`.
 
 1. S'il existe déjà, sauvegarder le `printer.cfg` généré ou utilisé actuellement.
 2. Copier `printer.cfg` et `macros.cfg` dans `~/printer_data/config/`.
@@ -46,7 +52,7 @@ Le firmware a été compilé sur le portable dans `~/klipper/out/klipper.bin` av
 
 - **Carte** : V4.2.2 et STM32F103RET6 confirmés ; vérifier le câblage.
 - **Série** : vérifier le chemin détecté `/dev/serial/by-id/usb-1a86_USB_Serial-if00-port0` avant activation.
-- **BLTouch** : `x_offset: -44` et `y_offset: -14` ont été mesurés par l'utilisateur et restent à confirmer. Régler ensuite `z_offset` avec `PROBE_CALIBRATE` après les tests de sécurité. Vérifier que la sonde est fixée sans jeu et que sa pointe descend plus bas que la buse.
+- **BLTouch** : `x_offset: -44` et `y_offset: -14` ont été mesurés par l'utilisateur et restent à confirmer. La configuration active contient `z_offset = 2.100` après calibration ; le modèle local conserve un Z provisoire. Vérifier que la sonde est fixée sans jeu et que sa pointe descend plus bas que la buse.
 - **Zone de maillage** : `mesh_max: 170, 200` est provisoire. Avec une limite de buse X supposée à 220 mm, la limite de sonde X correspondante est 176 mm ; vérifier les courses et le plateau réels avant utilisation.
 - **Vis du plateau** : mesurer les positions de `screw1` à `screw4`; la pointe de la sonde doit pouvoir atteindre chaque vis pour `SCREWS_TILT_CALCULATE`.
 - **Extrudeur NG** : `rotation_distance: 8` est une valeur de départ. Vérifier le sens de rotation avec une très courte extrusion, puis calibrer en mesurant une extrusion lente de 100 mm. Utiliser le câble adaptateur fourni avec l'extrudeur et suivre la notice du fabricant.
@@ -73,7 +79,7 @@ Le firmware a été compilé sur le portable dans `~/klipper/out/klipper.bin` av
    ```
 
    Vérifier le mouvement physique de la pointe et l'état `open`/`TRIGGERED` comme décrit dans la [documentation Klipper BL-Touch](https://www.klipper3d.org/BLTouch.html). Si la sonde ne répond pas correctement, arrêter et vérifier le câblage/configuration. Ne pas essayer `G28` en Z.
-4. Tester les moteurs et fins de course un axe à la fois, sans obstacle; utiliser `QUERY_ENDSTOPS`. Rester prêt à couper l'alimentation si un axe part dans le mauvais sens ou ne s'arrête pas.
+4. Tester les moteurs et fins de course un axe à la fois, sans obstacle; utiliser `QUERY_ENDSTOPS`. Rester prêt à couper l'alimentation si un axe part dans le mauvais sens ou ne s'arrête pas. **Attention : avec `safe_z_home` et Z non initialisé, chaque `G28`, même `G28 X` ou `G28 Y`, commande d'abord un déplacement Z de 10 mm.** Vérifier la course libre du plateau vers le bas avant chaque commande.
 5. Après validation du BLTouch et des déplacements, faire `G28`, puis `PROBE_CALIBRATE` pour régler le décalage Z.
 6. Chauffer sous surveillance et calibrer les chauffages :
 
