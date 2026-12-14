@@ -6,12 +6,12 @@ Les optimisations sont classées par domaine, puis reprises dans une [feuille de
 
 ## État de la machine
 
-Mise à jour du 11 décembre 2026.
+Mise à jour du 14 décembre 2026.
 
 | Modification | État |
 |---|---|
 | Jambes de force du plateau | **Installé** |
-| Direct drive et hotend Micro Swiss NG REVO | **Installés** ; réglages et contrôles à faire |
+| Direct drive et hotend Micro Swiss NG REVO | **Installés** avec rallonge moteur ; test à vide et extrusion courte réussis, calibrations restantes |
 | BLTouch | **Installé** ; cinq fils visibles sur `BL_T`, décalages mesurés X −44 / Y −14 mm ; tests manuels de la pointe et du signal réussis |
 | Plateau en verre Creality | **Installé** ; Z calibré, maillages à froid et à 60 °C enregistrés ; réglage des vis à vérifier |
 | Carte mère | **Creality V4.2.2**, microcontrôleur **STM32F103RET6** confirmés |
@@ -79,9 +79,9 @@ La référence **STM32F103RET6** a été relevée sur la puce. Le BLTouch foncti
 
 Trois leviers apportent l'essentiel du gain :
 
-1. **Klipper sur le laptop** : installé avec Moonraker et Mainsail ; l'imprimante communique en série mais reste à configurer.
+1. **Klipper sur le laptop** : installé avec Moonraker et Mainsail ; connexion USB série rétablie et Klipper prêt.
 2. **Rigidifier le plateau** : fait (jambes de force), complété par le BLTouch.
-3. **Extrusion** : Micro Swiss NG REVO installé ; calibrations et mesure du débit restent à faire.
+3. **Extrusion** : Micro Swiss NG REVO et rallonge moteur installés ; test à vide et extrusion de 5 mm de PLA réussis sans claquement. Calibration de `rotation_distance` et mesure du débit à faire.
 
 ---
 
@@ -340,6 +340,17 @@ gcode:
 | 14 | Input Shaper | Voir ci-dessous |
 | 15 | Débit volumétrique maximal | Test du slicer, fixe la vitesse réellement atteignable |
 
+### Tests de surplomb et de vitesse préparés
+
+Fichiers préparés dans [tests/](tests/) pour le **PLA Silk Amazon Basics chargé**, avec une buse de 0,4 mm, à 210 °C / 55 °C ; ils n'ont pas été envoyés à Moonraker et **aucune impression n'a été lancée**. Les STL sont indépendants du filament. Avant toute impression, réaliser et charger sous surveillance un maillage à 55 °C : le maillage `default` chargé par `START_PRINT` a été mesuré à 60 °C. Vérifier également l'adhérence de la première couche et surveiller l'impression.
+
+- **Surplombs et supports en une seule pièce** : [projet 3MF](tests/support-angle/overhang-support-combined.3mf), [G-code](tests/support-angle/overhang-support-combined.gcode) et [géométrie STL](tests/support-angle/overhang-support-combined.stl). Sur un socle commun, cinq paires de rampes identiques présentent les angles **25°, 35°, 45°, 55° et 65° par rapport au plateau**, de l'avant vers l'arrière. Dans l'orientation enregistrée, la colonne de gauche est **sans support** ; la colonne de droite utilise les supports automatiques normaux, seuil 70°. Pour chaque angle, comparer l'affaissement et l'état de la sous-face, puis la facilité de retrait et les marques laissées par le support. Les seuils de support ne sont pas eux-mêmes comparés : il faudrait d'autres tranchages pour cela. Selon Orca, l'impression prend environ **4 h 01** et consomme **31,64 g**.
+- Le 3MF contient le bloqueur qui empêche les supports à gauche ; il a été vérifié après réouverture et retranchage dans OrcaSlicer 2.5.3. Le STL ne contient **pas** ce réglage : utiliser le 3MF si le modèle doit être retranché, et vérifier l'aperçu des supports des deux côtés avant impression. Les anciens fichiers à seuils séparés sont conservés à titre de référence ; utiliser le nouveau G-code pour le test combiné.
+- **Vitesse** : [tour à paliers STL](tests/speed-limits/speed-step-tower.stl), [projet 3MF](tests/speed-limits/speed-steps-100-125-150-175pct.3mf) et [G-code](tests/speed-limits/speed-steps-100-125-150-175pct.gcode). Avec le profil 0,20 mm Standard, les paliers utilisent `M220` à 100/125/150/175 % aux hauteurs Z 0,2/6/12/18 mm. Pour l'infill, les vitesses nominales correspondantes sont 50/62,5/75/87,5 mm/s ; l'accélération reste à 500 mm/s² et les courts segments peuvent empêcher de les atteindre. Le trancheur estime environ 28 min et 4,27 g, mais son estimation de durée ne tient pas compte des `M220` ajoutés après tranchage.
+- **Limite de débit** : le profil Silk conserve sa limite provisoire de 8 mm³/s ; pour garder une marge, le test combiné est tranché à 7,5 mm³/s et la tour à 4,3 mm³/s avant les multiplicateurs. Le débit commandé maximal calculé à partir des déplacements XY extrudés et du filament de 1,75 mm est inférieur à 7,58 mm³/s, multiplicateurs inclus. Ce contrôle suppose le facteur de débit Klipper `M221` à 100 % ; le vérifier avant l'impression. Il exclut les extrusions sans déplacement XY, notamment les purges, et ne remplace pas une calibration réelle du débit. Ne pas augmenter manuellement le facteur de vitesse ou de débit pendant le test.
+- **Attention aux paliers** : les `M220` sont ajoutés après tranchage dans le G-code autonome et dans celui inclus dans le 3MF. Un retranchage du 3MF ou du STL ne les reproduit pas ; il faut aussi recalculer la limite de débit avant de les réutiliser. Chaque fichier remet la vitesse à 100 % au démarrage et la tour le fait aussi à la fin ; en cas d'annulation avant la fin, rétablir `M220 S100` dans la console Klipper.
+- **Ordre recommandé** : le PID du hotend a été calibré et `rotation_distance` réglé à 7,600 puis vérifié par une seconde mesure. Faire ensuite le test combiné ; examiner l'adhérence, la sous-face de chaque angle et les supports. Enfin, si la température et l'extrusion sont stables, imprimer la tour de vitesse en surveillant chaque palier et arrêter au premier signe de sous-extrusion, de claquement ou de perte de qualité.
+
 Repère pour le Pressure Advance en direct drive : 0,02 à 0,1. Le décalage Z se retouche ensuite en cours d'impression avec le « babystepping » de l'interface, puis `Z_OFFSET_APPLY_PROBE` et `SAVE_CONFIG`.
 
 ### 5.3 Input Shaper
@@ -443,7 +454,13 @@ Le châssis cubique se ferme facilement avec des panneaux (PMMA, polycarbonate, 
 ## 10. Slicer et filament
 
 - **OrcaSlicer** : profils Klipper, envoi direct vers Mainsail/Fluidd et tests de calibration intégrés (température, débit, Pressure Advance, débit volumétrique maximal, rétraction).
-- Profils OrcaSlicer sauvegardés : [0,4 mm](orca_profiles/Ender-5-Pro-Klipper-NG-Revo.orca_printer), [0,25 mm](orca_profiles/Ender-5-Pro-Klipper-NG-Revo-0.25.orca_printer), [0,6 mm](orca_profiles/Ender-5-Pro-Klipper-NG-Revo-0.6.orca_printer) et [0,8 mm](orca_profiles/Ender-5-Pro-Klipper-NG-Revo-0.8.orca_printer). Importer les bundles et sélectionner le profil correspondant à la buse physique et au filament. Ils conservent le volume prudent de 200 × 200 × 200 mm ; les limites Klipper sont 220 × 220 × 300 mm, à ne pas utiliser avant vérification des courses et dégagements.
+- Profils OrcaSlicer sauvegardés : [0,4 mm](orca_profiles/Ender-5-Pro-Klipper-NG-Revo-0.4.orca_printer), [0,25 mm](orca_profiles/Ender-5-Pro-Klipper-NG-Revo-0.25.orca_printer), [0,6 mm](orca_profiles/Ender-5-Pro-Klipper-NG-Revo-0.6.orca_printer) et [0,8 mm](orca_profiles/Ender-5-Pro-Klipper-NG-Revo-0.8.orca_printer). Sélectionner le profil correspondant à la buse physique et au filament. Ils conservent le volume prudent de 200 × 200 × 200 mm ; les limites Klipper sont 220 × 220 × 300 mm, à ne pas utiliser avant vérification des courses et dégagements.
+- Chaque bundle comprend les filaments **eSUN PLA** (215 °C / plateau chaud 60 °C), **eSUN PLA+** (220 °C / 60 °C) et **eSUN PETG** (240 °C / 80 °C), ainsi que les filaments génériques existants. Ce sont des points de départ, pas des profils calibrés : vérifier l'étiquette de la bobine, le type de plateau choisi et les limites matérielles, puis calibrer température, débit et Pressure Advance. Les variantes de produits et les couleurs peuvent nécessiter d'autres réglages ; ne pas dépasser la limite Klipper provisoire de 250 °C. Références fabricant : [PLA](https://www.esun3d.com/pla-product), [PLA+](https://www.esun3d.com/pla-pro-product), [PETG](https://www.esun3d.com/wiki/petg-basic-vs-petg-vs-petg-pro).
+- Le filament actuellement chargé est du **Amazon Basics PLA Silk** : un profil séparé est installé pour chaque buse et ajouté aux quatre sauvegardes. Départ : buse **210 °C**, plateau **55 °C**, débit volumétrique maximal provisoire **8 mm³/s**. Ces valeurs ne sont pas calibrées ; la bobine indique **190–220 °C** pour la buse et **40–55 °C** pour le plateau. Sélectionner explicitement ce filament dans OrcaSlicer ; les profils eSUN sont conservés. Le maillage `default` existant est à 60 °C : avant impression à 55 °C, réaliser et charger un maillage à cette température, en tenant compte du fait que `START_PRINT` charge `default`. Calibrer température, débit et vitesse pour cette bobine. Le cube précédent a été imprimé à 215 °C / 60 °C, soit un plateau au-dessus de la plage de la bobine.
+- Les quatre bundles et leurs filaments eSUN sont déjà présents dans OrcaSlicer. Les sauvegardes reflètent les profils installés, sans les champs de connexion à l'hôte d'impression ; ceux-ci sont à reconfigurer si nécessaire après restauration. Pour restaurer un bundle : **Fichier → Importer → Importer des configs**. Si les profils machine ou processus existent déjà, sauvegarder d'abord les modifications personnelles et vérifier la boîte de dialogue avant leur éventuel remplacement.
+- Si les filaments ou les qualités importés ne s'affichent pas, sélectionner l'imprimante et la buse du bundle puis redémarrer OrcaSlicer. Les bundles comprennent un identifiant stable et des références de compatibilité pour les noms de profils locaux utilisés par OrcaSlicer 2.5.3 ; les anciens bundles sans ces références peuvent masquer les filaments et les processus.
+- Le maillage `default` existant est à 60 °C, pas à 80 °C : avant une impression PETG, réaliser et enregistrer un maillage à la température du plateau retenue et adapter le maillage chargé par `START_PRINT` ; la macro charge toujours `default` et ne choisit pas automatiquement selon le filament.
+- Après installation de la rallonge Micro Swiss, `STEPPER_BUZZ STEPPER=extruder` a tourné normalement à froid et à vide. Le 14 décembre 2026, une extrusion initiale de 5 mm de PLA à 200 °C a réussi. Le PID du hotend a ensuite été calibré à 210 °C ; une extrusion lente de 100 mm demandés a fait avancer 95 mm de filament. La configuration active utilise désormais `rotation_distance: 7.600` ; une seconde extrusion a confirmé environ 100 mm de filament avancé pour 100 mm demandés, sans claquement. Le test de débit reste à faire. Ne jamais brancher ou débrancher le moteur sous tension.
 - Après chaque changement de buse, machine à l'arrêt, adapter aussi `nozzle_diameter` dans la section `[extruder]` du `printer.cfg` actif et redémarrer Klipper. Revérifier le Z-offset et le maillage, puis recalibrer le débit, le débit volumétrique maximal et le Pressure Advance. Les valeurs des profils sont des points de départ, pas des mesures.
 - G-code de démarrage du profil :
 

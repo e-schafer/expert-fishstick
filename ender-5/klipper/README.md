@@ -13,7 +13,7 @@ Moonraker et Mainsail créent leurs propres configurations à l'installation; el
 
 ## État du portable
 
-Klipper, Moonraker et Mainsail sont installés sur le portable. Mainsail répond à [http://192.168.10.111/](http://192.168.10.111/). Après une mise en sécurité due à une lecture de buse d'environ −44 °C (`ADC out of range`), l'utilisateur a resserré un raccord de thermistance ; la reconnexion a permis de lire environ 20 °C pour la buse et le plateau. Les consignes et puissances étaient à zéro ; poursuivre les contrôles avant toute chauffe.
+Klipper, Moonraker et Mainsail sont installés sur le portable. Mainsail répond à [http://192.168.10.111/](http://192.168.10.111/). Après une mise en sécurité due à une lecture de buse d'environ −44 °C (`ADC out of range`), l'utilisateur a resserré un raccord de thermistance ; la reconnexion a permis de lire environ 20 °C pour la buse et le plateau. Le 14 décembre 2026, le port série USB a été absent temporairement, puis détecté à nouveau sous `/dev/serial/by-id/usb-1a86_USB_Serial-if00-port0` ; Klipper est revenu à l'état `ready`. La rallonge moteur Micro Swiss installée a été vérifiée : `STEPPER_BUZZ STEPPER=extruder` a tourné normalement à froid et à vide. Ensuite, 5 mm de PLA ont été extrudés régulièrement à 200 °C, sans claquement. La consigne de chauffe est revenue à zéro après le test ; la buse refroidissait, avec une dernière lecture d'environ 160 °C.
 
 Une copie des modèles est disponible dans `~/ender-5-klipper/` et une configuration provisoire a été installée dans `~/printer_data/config/`. Le Z a été calibré : `z_offset = 2.100` est enregistré dans la configuration active du portable, pas dans le modèle local. Sur X 20–170 / Y 20–200 mm, le profil `default_a_froid` contient un maillage 5 × 5 à froid (écart 0,130 mm) et `default` un maillage 7 × 7 à 60 °C (écart 0,2025 mm). Le profil à chaud a été chargé et la chauffe coupée.
 
@@ -55,9 +55,9 @@ Le firmware a été compilé sur le portable dans `~/klipper/out/klipper.bin` av
 - **BLTouch** : `x_offset: -44` et `y_offset: -14` ont été mesurés par l'utilisateur et restent à confirmer. La configuration active contient `z_offset = 2.100` après calibration ; le modèle local conserve un Z provisoire. Vérifier que la sonde est fixée sans jeu et que sa pointe descend plus bas que la buse.
 - **Zone de maillage** : `mesh_max: 170, 200` est provisoire. Avec une limite de buse X supposée à 220 mm, la limite de sonde X correspondante est 176 mm ; vérifier les courses et le plateau réels avant utilisation.
 - **Vis du plateau** : mesurer les positions de `screw1` à `screw4`; la pointe de la sonde doit pouvoir atteindre chaque vis pour `SCREWS_TILT_CALCULATE`.
-- **Extrudeur NG** : `rotation_distance: 8` est une valeur de départ. Vérifier le sens de rotation avec une très courte extrusion, puis calibrer en mesurant une extrusion lente de 100 mm. Utiliser le câble adaptateur fourni avec l'extrudeur et suivre la notice du fabricant.
+- **Extrudeur NG** : le 14 décembre 2026, 100 mm ont été commandés lentement et 95 mm mesurés. La configuration active a été corrigée de `rotation_distance: 8` à **7,600** (`8 × 95 / 100`) et le redémarrage vérifié. Une seconde extrusion de 100 mm a confirmé environ 100 mm de filament avancé, sans claquement. Le modèle local conserve la valeur provisoire de 8. La rallonge fournie avec l'extrudeur est installée. Ne jamais brancher ou débrancher le moteur sous tension.
 - **Buse** : `nozzle_diameter` doit refléter la buse réellement montée (0,25, 0,60 ou 0,80 mm pour le pack commandé; mettre 0,400 si une buse 0,4 mm est montée). Régler aussi le diamètre dans le slicer.
-- **Température** : l'utilisateur confirme une thermistance Creality 100K. Le modèle utilise `EPCOS 100K B57560G104F`, comme le profil Klipper officiel de cette imprimante, et une limite provisoire de 250 °C. Vérifier les limites du HeaterCore et des autres composants avant toute chauffe ou augmentation de cette limite.
+- **Température** : l'utilisateur confirme une thermistance Creality 100K. Le modèle utilise `EPCOS 100K B57560G104F`, comme le profil Klipper officiel de cette imprimante, et une limite provisoire de 250 °C. Le 14 décembre 2026, le PID du hotend a été calibré à 210 °C et enregistré dans la configuration active : `pid_Kp = 22.504`, `pid_Ki = 3.126`, `pid_Kd = 40.508`. Lors de l'extrusion lente suivante, la température est restée proche de 210 °C ; le modèle local reste provisoire. Vérifier les limites du HeaterCore et des autres composants avant toute augmentation de température.
 
 ## Première mise en service — ordre impératif
 
@@ -89,7 +89,7 @@ Le firmware a été compilé sur le portable dans `~/klipper/out/klipper.bin` av
    SAVE_CONFIG
    ```
 
-   Les sections heater utilisent provisoirement le contrôle `watermark`; `SAVE_CONFIG` enregistre les valeurs PID calculées. Attendre le redémarrage demandé par Klipper.
+   Le modèle local utilise provisoirement le contrôle `watermark`. Avant d'enregistrer un PID avec `SAVE_CONFIG`, commenter `max_delta` dans la section du chauffage concerné : ce paramètre est propre à `watermark` et empêche le démarrage de Klipper avec `control: pid`. `SAVE_CONFIG` enregistre les valeurs PID calculées et redémarre Klipper ; vérifier son retour à l'état prêt. Sur la machine active, le PID du hotend est déjà enregistré et seul son `max_delta` a été commenté ; le plateau reste en `watermark`.
 7. Régler le plateau chaud avec `SCREWS_TILT_CALCULATE`, puis créer le maillage avec :
 
    ```text
