@@ -6,7 +6,7 @@ Les optimisations sont classées par domaine, puis reprises dans une [feuille de
 
 ## État de la machine
 
-Mise à jour du 14 décembre 2026.
+Mise à jour du 15 décembre 2026. L'état actuel de l'imprimante n'a pas été vérifié lors de la synchronisation des profils OrcaSlicer.
 
 | Modification | État |
 |---|---|
@@ -17,9 +17,17 @@ Mise à jour du 14 décembre 2026.
 | Carte mère | **Creality V4.2.2**, microcontrôleur **STM32F103RET6** confirmés |
 | Klipper, Moonraker et Mainsail sur le laptop | **Installés** ; configuration provisoire chargée, lectures de température à froid à nouveau plausibles |
 
-Le portable sous Linux Mint est accessible sur le réseau à l'adresse **192.168.10.111**. Mainsail est accessible à l'adresse [http://192.168.10.111/](http://192.168.10.111/). Le 11 décembre, après une erreur de thermistance de buse à environ −44 °C (`ADC out of range`), l'utilisateur a resserré un raccord de thermistance. Klipper a été reconnecté : buse et plateau indiquent environ 20 °C et les chauffages ont une consigne et une puissance à zéro. Poursuivre les contrôles avant toute chauffe.
+Le portable sous Linux Mint utilise l'adresse **192.168.10.111** ; Mainsail est accessible à [http://192.168.10.111/](http://192.168.10.111/) lorsque l'hôte est allumé. Le 11 décembre, après une erreur de thermistance de buse à environ −44 °C (`ADC out of range`), l'utilisateur a resserré un raccord de thermistance ; les lectures sont ensuite redevenues plausibles. Vérifier les températures à froid et les raccordements avant une nouvelle chauffe.
 
-Les modèles sont dans `~/ender-5-klipper/` ; une copie provisoire a été installée dans `~/printer_data/config/`. La sonde de température doit être dépannée et la configuration adaptée et contrôlée avant utilisation.
+Les modèles sont dans `~/ender-5-klipper/` ; la configuration active calibrée est dans `~/printer_data/config/`. Ne pas l'écraser avec le modèle local : elle contient notamment les PID, le Z et les maillages enregistrés.
+
+### Réalisé et prochaines étapes
+
+- **Réalisé** : PID buse à 210 °C et plateau à 55 °C, maillage `default` à 55 °C, `rotation_distance` 7,600 vérifié, cube de 20 mm jugé parfait, tour de vitesse et test combiné de supports imprimés. Les deux supports retirés se sont détachés facilement ; les trois autres restent à examiner.
+- **Profils** : les quatre bundles récupérés ont été synchronisés dans OrcaSlicer, avec conservation des paramètres de connexion locaux. Leurs réglages et limites sont détaillés dans le [guide des profils](orca_profiles/README.md).
+- **Avant la prochaine impression** : au redémarrage, vérifier les températures à froid, l'état Klipper, les limites réellement actives et les facteurs vitesse/débit à 100 %, puis les dégagements et le maillage `default`. Le test de vitesse étendu s'est interrompu sur `Must home axis first` ; refaire le homing uniquement après vérification des dégagements et sous surveillance. La limite 300 mm/s enregistrée sur le portable n'était pas encore chargée lors de la dernière vérification.
+- **À calibrer** : débit et débit volumétrique maximal par buse et filament, température, Pressure Advance, rétraction et Input Shaper. Les vitesses nominales de 300 mm/s et le débit de 20 mm³/s des profils 0,4 / 0,6 / 0,8 mm ne sont pas validés. Tester progressivement et surveiller ; les anciennes impressions ne démontrent pas ces limites.
+- **À vérifier** : les trois supports restants, les vis du plateau, les décalages X/Y de la sonde, les courses et la cause des changements non sollicités de profil de maillage. Pour le PETG ou toute autre température de plateau, créer et charger un maillage adapté.
 
 Ces trois modifications changent la masse de la tête, la géométrie du plateau et la prise d'origine en Z. Elles ne donnent leur plein effet qu'une fois **mises en service** :
 
@@ -81,7 +89,7 @@ Trois leviers apportent l'essentiel du gain :
 
 1. **Klipper sur le laptop** : installé avec Moonraker et Mainsail ; connexion USB série rétablie et Klipper prêt.
 2. **Rigidifier le plateau** : fait (jambes de force), complété par le BLTouch.
-3. **Extrusion** : Micro Swiss NG REVO et rallonge moteur installés ; test à vide et extrusion de 5 mm de PLA réussis sans claquement. Calibration de `rotation_distance` et mesure du débit à faire.
+3. **Extrusion** : Micro Swiss NG REVO et rallonge moteur installés ; `rotation_distance` calibré et vérifié. La mesure du débit reste à faire.
 
 ---
 
@@ -328,14 +336,14 @@ gcode:
 | # | Réglage | Commande ou méthode |
 |---|---|---|
 | 1 | Fonctionnement de la sonde | **Avant le premier `G28`** : `BLTOUCH_DEBUG COMMAND=pin_down`, `BLTOUCH_DEBUG COMMAND=pin_up`, puis `QUERY_PROBE` |
-| 2 | PID buse | `PID_CALIBRATE HEATER=extruder TARGET=210` puis `SAVE_CONFIG` (à refaire : le hotend a changé) |
-| 3 | PID lit | `PID_CALIBRATE HEATER=heater_bed TARGET=60` puis `SAVE_CONFIG` |
+| 2 | PID buse | Calibré à 210 °C et enregistré dans la configuration active |
+| 3 | PID lit | Calibré à 55 °C et enregistré dans la configuration active |
 | 4 | Décalages X/Y de la sonde | Mesurer la distance buse-sonde, reporter dans `x_offset` et `y_offset`, ajuster `safe_z_home` et `bed_mesh` |
-| 5 | Décalage Z de la sonde | `G28`, `PROBE_CALIBRATE`, test de la feuille de papier, `ACCEPT`, `SAVE_CONFIG` |
+| 5 | Décalage Z de la sonde | Calibré et enregistré ; revérifier après modification de la buse ou du plateau |
 | 6 | Répétabilité de la sonde | `PROBE_ACCURACY` : un écart de quelques centièmes au plus, sinon chercher un jeu dans le support |
 | 7 | Nivellement des vis | `SCREWS_TILT_CALCULATE`, lit chaud, à répéter jusqu'à stabilisation |
-| 8 | Maillage | `BED_MESH_CALIBRATE` : contrôler dans Mainsail que l'écart total est faible, signe que les jambes de force jouent leur rôle |
-| 9 | Extrudeur | Demander 100 mm à vitesse lente, mesurer. `rotation_distance = ancienne × mesuré / demandé` |
+| 8 | Maillage | `default` enregistré à 55 °C ; vérifier le profil chargé et refaire un maillage adapté à une autre température |
+| 9 | Extrudeur | `rotation_distance` corrigé à 7,600 puis vérifié par une seconde mesure |
 | 10 | Débit (flow) | Test de débit du slicer |
 | 11 | Température | Tour de température, par filament |
 | 12 | Pressure Advance | `TUNING_TOWER COMMAND=SET_PRESSURE_ADVANCE PARAMETER=ADVANCE START=0 FACTOR=.005` |
@@ -355,7 +363,7 @@ Fichiers préparés dans [tests/](tests/) pour le **PLA Silk Amazon Basics charg
 - **Seuil de support 0,4 mm** : les quatre processus installés et leur bundle de sauvegarde utilisent un seuil de **45°** au lieu de 30°, repère prudent issu du test en PLA Silk à 0,20 mm. Les supports restent désactivés par défaut : lorsqu'ils sont activés en mode automatique, OrcaSlicer les génère pour les pentes inférieures au seuil, selon la géométrie et les autres réglages. Ces processus étant partagés, le seuil s'applique aussi aux autres filaments ; les autres hauteurs de couche n'ont pas été testées. Vérifier l'aperçu avant impression. Les projets et G-code déjà préparés ne sont pas modifiés.
 - **Limite de débit des tests initiaux** : le profil Silk utilisait alors une limite provisoire de 8 mm³/s ; pour garder une marge, le test combiné est tranché à 7,5 mm³/s et la tour à 4,3 mm³/s avant les multiplicateurs. Le débit commandé maximal calculé à partir des déplacements XY extrudés et du filament de 1,75 mm est inférieur à 7,58 mm³/s, multiplicateurs inclus. Ce contrôle suppose le facteur de débit Klipper `M221` à 100 % ; le vérifier avant l'impression. Il exclut les extrusions sans déplacement XY, notamment les purges, et ne remplace pas une calibration réelle du débit. Ne pas augmenter manuellement le facteur de vitesse ou de débit pendant le test.
 - **Attention aux paliers** : les `M220` sont ajoutés après tranchage dans le G-code autonome et dans celui inclus dans le 3MF. Un retranchage du 3MF ou du STL ne les reproduit pas ; il faut aussi recalculer la limite de débit avant de les réutiliser. Chaque fichier remet la vitesse à 100 % au démarrage et la tour le fait aussi à la fin ; en cas d'annulation avant la fin, rétablir `M220 S100` dans la console Klipper.
-- **Suite recommandée** : le PID du hotend a été calibré et `rotation_distance` réglé à 7,600 puis vérifié par une seconde mesure. Après le test combiné de surplombs et supports, examiner l'adhérence, la sous-face de chaque angle et les supports.
+- **Résultat du test combiné** : sans support, la rampe la plus horizontale présente des fils et une bordure irrégulière ; les suivantes paraissent plus propres. Les deux supports retirés se sont détachés facilement ; les trois autres restent à examiner. Retenir provisoirement 45° par rapport au plateau comme repère prudent sans support ; 35° peut convenir selon la finition recherchée.
 
 #### Test de vitesse étendu demandé
 
@@ -485,7 +493,7 @@ Le châssis cubique se ferme facilement avec des panneaux (PMMA, polycarbonate, 
 - Le filament actuellement chargé est du **Amazon Basics PLA Silk** : un profil séparé est installé pour chaque buse et ajouté aux quatre sauvegardes. Départ : buse **210 °C**, plateau **55 °C**. Son débit volumétrique maximal est réglé à 20 mm³/s pour les buses 0,4, 0,6 et 0,8 mm, et reste à 8 mm³/s pour 0,25 mm. Ces valeurs ne sont pas calibrées ; la bobine indique **190–220 °C** pour la buse et **40–55 °C** pour le plateau. Sélectionner explicitement ce filament dans OrcaSlicer ; les profils eSUN sont conservés. Le maillage `default`, chargé par `START_PRINT`, a été réalisé à une consigne de 55 °C. Après calibration du PID du plateau, un démarrage à froid a atteint environ 55,65 °C avant de redescendre. Calibrer température, débit et vitesse pour cette bobine. Le cube précédent a été imprimé à 215 °C / 60 °C, soit un plateau au-dessus de la plage de la bobine.
 - **Réglages de vitesse demandés le 15 décembre** : les profils personnalisés 0,4, 0,6 et 0,8 mm installés et leurs bundles utilisent 300 mm/s comme vitesses machine X/Y. Pour leurs quatre qualités, les vitesses nominales de parois externe/interne, remplissage creux, remplissage plein interne et surface supérieure sont à 300 mm/s ; les déplacements sont à 200 mm/s. Les vitesses de première couche, de petits espaces et les accélérations sont inchangées. Les sept filaments de chaque buse sont limités à **20 mm³/s**, valeur choisie par l'utilisateur et non mesurée. Le profil 0,25 mm n'a pas changé. Le plafond de débit, les limites Klipper, l'accélération, le refroidissement et la géométrie peuvent réduire les vitesses réellement atteintes ; surveiller l'impression et arrêter en cas de sous-extrusion ou de mouvements anormaux.
 - Ces modifications concernent les **profils personnalisés**, pas les profils système d'OrcaSlicer. La dernière sélection enregistrée utilisait encore `Generic PLA Silk @System` : choisir explicitement le filament personnalisé voulu pour appliquer sa limite. Avant de changer de buse, vérifier le diamètre physique et la configuration Klipper.
-- Les quatre bundles et leurs filaments eSUN sont déjà présents dans OrcaSlicer. Les sauvegardes reflètent les profils installés, sans les champs de connexion à l'hôte d'impression ; ceux-ci sont à reconfigurer si nécessaire après restauration. Pour restaurer un bundle : **Fichier → Importer → Importer des configs**. Si les profils machine ou processus existent déjà, sauvegarder d'abord les modifications personnelles et vérifier la boîte de dialogue avant leur éventuel remplacement.
+- Les quatre bundles et leurs filaments eSUN sont présents dans OrcaSlicer. Les profils installés ont été synchronisés depuis les bundles le 15 décembre ; les champs locaux de connexion ont été préservés et ne figurent pas dans les bundles. Voir le [détail par profil](orca_profiles/README.md). Pour restaurer un bundle : **Fichier → Importer → Importer des configs**. Si les profils machine ou processus existent déjà, sauvegarder d'abord les modifications personnelles et vérifier la boîte de dialogue avant leur éventuel remplacement ; reconfigurer la connexion si nécessaire.
 - Si les filaments ou les qualités importés ne s'affichent pas, sélectionner l'imprimante et la buse du bundle puis redémarrer OrcaSlicer. Les bundles comprennent un identifiant stable et des références de compatibilité pour les noms de profils locaux utilisés par OrcaSlicer 2.5.3 ; les anciens bundles sans ces références peuvent masquer les filaments et les processus.
 - Le maillage `default` existant est à consigne 55 °C, pas à 80 °C : avant une impression PETG, réaliser et enregistrer un maillage à la température du plateau retenue et adapter le maillage chargé par `START_PRINT` ; la macro charge toujours `default` et ne choisit pas automatiquement selon le filament.
 - Après installation de la rallonge Micro Swiss, `STEPPER_BUZZ STEPPER=extruder` a tourné normalement à froid et à vide. Le 14 décembre 2026, une extrusion initiale de 5 mm de PLA à 200 °C a réussi. Le PID du hotend a ensuite été calibré à 210 °C ; une extrusion lente de 100 mm demandés a fait avancer 95 mm de filament. La configuration active utilise désormais `rotation_distance: 7.600` ; une seconde extrusion a confirmé environ 100 mm de filament avancé pour 100 mm demandés, sans claquement. Le test de débit reste à faire. Ne jamais brancher ou débrancher le moteur sous tension.
@@ -548,9 +556,11 @@ Avant de couper : relever les cotes sur la machine, les Ender 5, 5 Pro et 5 Plus
 
 - [x] Linux + KIAUH + Klipper + Moonraker + Mainsail
 - [x] Flashage de la carte et communication série Klipper vérifiée
-- [ ] `printer.cfg` adapté au BLTouch et au direct drive ([section 5.1](#51-ajouts-à-printercfg)), macros
-- [ ] Calibrations 1 à 13 de la [section 5.2](#52-ordre-de-calibration)
-- [ ] OrcaSlicer configuré, webcam, KlipperScreen
+- [x] Configuration active adaptée au BLTouch et au direct drive, macros installées
+- [x] PID buse et plateau, Z, maillage à 55 °C et `rotation_distance`
+- [ ] Vérifier les vis, les décalages X/Y et la répétabilité de la sonde ; calibrer débit, température, Pressure Advance et rétraction ([section 5.2](#52-ordre-de-calibration))
+- [x] Profils OrcaSlicer synchronisés
+- [ ] Webcam et KlipperScreen
 
 ### Étape 2 — Petits achats, 40 à 80 €
 
@@ -565,8 +575,8 @@ Avant de couper : relever les cotes sur la machine, les Ender 5, 5 Pro et 5 Plus
 ### Étape 3 — Matériaux et débit, 50 à 150 €
 
 - [x] Direct drive et hotend Micro Swiss NG REVO installés
-- [ ] Vérifier le moteur, le capteur de température et le BLTouch ; recalibrer le Z avec le plateau en verre
-- [ ] Installer les buses Revo 0,25 / 0,60 / 0,80 mm (**commandées**) et créer les profils de diamètre correspondants
+- [x] Tester le moteur, le capteur de température et le BLTouch ; calibrer le Z avec le plateau en verre
+- [ ] Vérifier la réception des buses Revo 0,25 / 0,60 / 0,80 mm et calibrer chaque buse utilisée ; leurs profils sont préparés
 - [ ] Buse haut débit
 - [ ] Enceinte + filtration
 - [ ] Ventilateurs silencieux
