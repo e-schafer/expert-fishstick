@@ -42,6 +42,8 @@ Les fichiers de configuration Klipper préparés pour la machine, avec leurs pr�
 
 Pour choisir les matériaux et leurs marques, voir le [guide des filaments](./README-filaments.md).
 
+L'agent Copilot [Impression 3D](../.github/agents/impression-3d.agent.md) peut analyser un modèle, préparer son tranchage dans OrcaSlicer et transférer le G-code approuvé vers Moonraker. Il redemande la confirmation du filament chargé et de la buse montée avant chaque tranchage et chaque transfert, ainsi qu'après un changement signalé. Il ne lance ni ne pilote l'impression.
+
 ### Matériel acheté
 
 | Pièce | État et notes |
