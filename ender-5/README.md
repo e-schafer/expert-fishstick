@@ -8,14 +8,14 @@ Les optimisations sont classées par domaine, puis reprises dans une [feuille de
 
 État machine documenté au 15 décembre 2026. L'imprimante n'a pas été vérifiée lors de la réorganisation des profils OrcaSlicer du 18 décembre.
 
-| Modification | État |
-|---|---|
-| Jambes de force du plateau | **Installé** |
-| Direct drive et hotend Micro Swiss NG REVO | **Installés** avec rallonge moteur ; test à vide et extrusion courte réussis, calibrations restantes |
-| BLTouch | **Installé** ; cinq fils visibles sur `BL_T`, décalages mesurés X −44 / Y −14 mm ; tests manuels de la pointe et du signal réussis |
-| Plateau en verre Creality | **Installé** ; Z calibré, maillages à froid, à 55 °C et à 60 °C enregistrés ; réglage des vis à vérifier |
-| Carte mère | **Creality V4.2.2**, microcontrôleur **STM32F103RET6** confirmés |
-| Klipper, Moonraker et Mainsail sur le laptop | **Installés** ; configuration provisoire chargée, lectures de température à froid à nouveau plausibles |
+| Modification                                 | État                                                                                                                               |
+| -------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| Jambes de force du plateau                   | **Installé**                                                                                                                       |
+| Direct drive et hotend Micro Swiss NG REVO   | **Installés** avec rallonge moteur ; test à vide et extrusion courte réussis, calibrations restantes                               |
+| BLTouch                                      | **Installé** ; cinq fils visibles sur `BL_T`, décalages mesurés X −44 / Y −14 mm ; tests manuels de la pointe et du signal réussis |
+| Plateau en verre Creality                    | **Installé** ; Z calibré, maillages à froid, à 55 °C et à 60 °C enregistrés ; réglage des vis à vérifier                           |
+| Carte mère                                   | **Creality V4.2.2**, microcontrôleur **STM32F103RET6** confirmés                                                                   |
+| Klipper, Moonraker et Mainsail sur le laptop | **Installés** ; configuration provisoire chargée, lectures de température à froid à nouveau plausibles                             |
 
 Le portable sous Linux Mint utilise l'adresse **192.168.10.111** ; Mainsail est accessible à [http://192.168.10.111/](http://192.168.10.111/) lorsque l'hôte est allumé. Le 11 décembre, après une erreur de thermistance de buse à environ −44 °C (`ADC out of range`), l'utilisateur a resserré un raccord de thermistance ; les lectures sont ensuite redevenues plausibles. Vérifier les températures à froid et les raccordements avant une nouvelle chauffe.
 
@@ -46,10 +46,10 @@ L'agent Copilot [Impression 3D](../.github/agents/impression-3d.agent.md) peut a
 
 ### Matériel acheté
 
-| Pièce | État et notes |
-|---|---|
-| [Micro Swiss NG REVO pour Ender 5 / 5 Pro / 5 Plus](https://www.3dprima.com/spare-parts-accessories/upgrades/extruder-upgrades/micro-swiss-ng-revo-direct-drive-extruder-for-creality-ender-5-5-pro-5-plus_29066_10994) | **Installé**. Vérifier le câblage, le capteur et les réglages avant chauffe. |
-| [Pack de buses E3D RapidChange Revo en laiton](https://www.3dprima.com/spare-parts-accessories/manufacturers/e3d/e3d-rapidchange-revo-brass-1-75mm-variety-nozzle-pack_27710_9171) | **Commandé**. Buses de 0,25, 0,60 et 0,80 mm ; elles sont spécifiques au système Revo. |
+| Pièce                                                                                                                                                                                                                   | État et notes                                                                          |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| [Micro Swiss NG REVO pour Ender 5 / 5 Pro / 5 Plus](https://www.3dprima.com/spare-parts-accessories/upgrades/extruder-upgrades/micro-swiss-ng-revo-direct-drive-extruder-for-creality-ender-5-5-pro-5-plus_29066_10994) | **Installé**. Vérifier le câblage, le capteur et les réglages avant chauffe.           |
+| [Pack de buses E3D RapidChange Revo en laiton](https://www.3dprima.com/spare-parts-accessories/manufacturers/e3d/e3d-rapidchange-revo-brass-1-75mm-variety-nozzle-pack_27710_9171)                                      | **Commandé**. Buses de 0,25, 0,60 et 0,80 mm ; elles sont spécifiques au système Revo. |
 
 Le statut de réception du pack de buses n'est pas confirmé ; vérifier le diamètre de la buse effectivement montée.
 
@@ -57,35 +57,61 @@ Les pièces à commander pour la conversion Mercury One.1 et le double Z sont re
 
 ## Sommaire
 
-1. [Points de départ et limites de la machine](#1-points-de-départ-et-limites-de-la-machine)
-2. [Sécurité avant tout](#2-sécurité-avant-tout)
-3. [Remise à niveau mécanique (gratuit)](#3-remise-à-niveau-mécanique-gratuit)
-4. [Le laptop comme hôte Klipper](#4-le-laptop-comme-hôte-klipper)
-5. [Configuration et calibration Klipper](#5-configuration-et-calibration-klipper)
-6. [Extrusion et hotend](#6-extrusion-et-hotend)
-7. [Plateau et axe Z](#7-plateau-et-axe-z)
-8. [Mouvement X/Y et électronique](#8-mouvement-xy-et-électronique)
-9. [Refroidissement, bruit et enceinte](#9-refroidissement-bruit-et-enceinte)
-10. [Slicer et filament](#10-slicer-et-filament)
-11. [Pièces à fabriquer soi-même](#11-pièces-à-fabriquer-soi-même)
-12. [Feuille de route priorisée](#12-feuille-de-route-priorisée)
-13. [Ressources](#13-ressources)
+- [Optimisation de la Creality Ender 5 Pro](#optimisation-de-la-creality-ender-5-pro)
+    - [État de la machine](#état-de-la-machine)
+        - [Réalisé et prochaines étapes](#réalisé-et-prochaines-étapes)
+        - [Matériel acheté](#matériel-acheté)
+    - [Sommaire](#sommaire)
+    - [1. Points de départ et limites de la machine](#1-points-de-départ-et-limites-de-la-machine)
+    - [2. Sécurité avant tout](#2-sécurité-avant-tout)
+    - [3. Remise à niveau mécanique (gratuit)](#3-remise-à-niveau-mécanique-gratuit)
+    - [4. Le laptop comme hôte Klipper](#4-le-laptop-comme-hôte-klipper)
+        - [4.1 Système](#41-système)
+        - [4.2 Klipper, Moonraker et l'interface web](#42-klipper-moonraker-et-linterface-web)
+        - [4.3 Flasher la carte (V4.2.2 / V4.2.7)](#43-flasher-la-carte-v422--v427)
+        - [4.4 Connexion](#44-connexion)
+    - [5. Configuration et calibration Klipper](#5-configuration-et-calibration-klipper)
+        - [5.1 Ajouts à `printer.cfg`](#51-ajouts-à-printercfg)
+            - [Mesurer les décalages X/Y du BLTouch](#mesurer-les-décalages-xy-du-bltouch)
+        - [5.2 Ordre de calibration](#52-ordre-de-calibration)
+        - [Tests de surplomb et de vitesse préparés](#tests-de-surplomb-et-de-vitesse-préparés)
+            - [Test de vitesse étendu demandé](#test-de-vitesse-étendu-demandé)
+        - [5.3 Input Shaper](#53-input-shaper)
+        - [5.4 Gains attendus](#54-gains-attendus)
+    - [6. Extrusion et hotend](#6-extrusion-et-hotend)
+    - [7. Plateau et axe Z](#7-plateau-et-axe-z)
+    - [8. Mouvement X/Y et électronique](#8-mouvement-xy-et-électronique)
+        - [Mécanique](#mécanique)
+        - [Électronique](#électronique)
+    - [9. Refroidissement, bruit et enceinte](#9-refroidissement-bruit-et-enceinte)
+        - [Refroidissement de la pièce](#refroidissement-de-la-pièce)
+        - [Bruit](#bruit)
+        - [Enceinte](#enceinte)
+    - [10. Slicer et filament](#10-slicer-et-filament)
+    - [11. Pièces à fabriquer soi-même](#11-pièces-à-fabriquer-soi-même)
+    - [12. Feuille de route priorisée](#12-feuille-de-route-priorisée)
+        - [Étape 0 — Gratuit, une soirée](#étape-0--gratuit-une-soirée)
+        - [Étape 1 — Le laptop, 0 €](#étape-1--le-laptop-0-)
+        - [Étape 2 — Petits achats, 40 à 80 €](#étape-2--petits-achats-40-à-80-)
+        - [Étape 3 — Matériaux et débit, 50 à 150 €](#étape-3--matériaux-et-débit-50-à-150-)
+        - [Étape 4 — Transformation, 150 € et plus](#étape-4--transformation-150--et-plus)
+    - [13. Ressources](#13-ressources)
 
 ---
 
 ## 1. Points de départ et limites de la machine
 
-| Élément | Configuration actuelle | Limite principale |
-|---|---|---|
-| Volume | 220 × 220 × 300 mm | — |
-| Cinématique | Cartésienne, châssis cubique, le plateau ne bouge qu'en Z | Le portique X (avec son moteur) est lourd à déplacer en Y |
-| Axe Z | Plateau en porte-à-faux **renforcé par des jambes de force**, 2 tiges lisses, 1 vis trapézoïdale | Une seule vis d'entraînement ; le défaut de planéité restant est compensé par le maillage |
-| Nivellement | **BLTouch** | Z calibré et maillages à froid et à chaud enregistrés ; X/Y et réglage des vis à confirmer |
-| Extrusion | **Direct drive** | Tête plus lourde : accélérations à revalider par l'Input Shaper |
-| Hotend | **Micro Swiss NG REVO installé**, thermistance Creality 100K confirmée | Vérifier les limites du HeaterCore et calibrer avant utilisation. |
-| Surface d'impression | **Plateau en verre Creality installé** | Décalage Z calibré ; vérifier le nivellement, la tenue et le dégagement des fixations. |
-| Carte mère | **Creality V4.2.2**, STM32F103RET6 | Pilotes et câblage à vérifier sur la carte |
-| Firmware | **Klipper flashé et communication série vérifiée** | Configuration de l'imprimante et calibrations encore nécessaires |
+| Élément              | Configuration actuelle                                                                           | Limite principale                                                                          |
+| -------------------- | ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------ |
+| Volume               | 220 × 220 × 300 mm                                                                               | —                                                                                          |
+| Cinématique          | Cartésienne, châssis cubique, le plateau ne bouge qu'en Z                                        | Le portique X (avec son moteur) est lourd à déplacer en Y                                  |
+| Axe Z                | Plateau en porte-à-faux **renforcé par des jambes de force**, 2 tiges lisses, 1 vis trapézoïdale | Une seule vis d'entraînement ; le défaut de planéité restant est compensé par le maillage  |
+| Nivellement          | **BLTouch**                                                                                      | Z calibré et maillages à froid et à chaud enregistrés ; X/Y et réglage des vis à confirmer |
+| Extrusion            | **Direct drive**                                                                                 | Tête plus lourde : accélérations à revalider par l'Input Shaper                            |
+| Hotend               | **Micro Swiss NG REVO installé**, thermistance Creality 100K confirmée                           | Vérifier les limites du HeaterCore et calibrer avant utilisation.                          |
+| Surface d'impression | **Plateau en verre Creality installé**                                                           | Décalage Z calibré ; vérifier le nivellement, la tenue et le dégagement des fixations.     |
+| Carte mère           | **Creality V4.2.2**, STM32F103RET6                                                               | Pilotes et câblage à vérifier sur la carte                                                 |
+| Firmware             | **Klipper flashé et communication série vérifiée**                                               | Configuration de l'imprimante et calibrations encore nécessaires                           |
 
 La référence **STM32F103RET6** a été relevée sur la puce. Le BLTouch fonctionnait avant les modifications ; les photos montrent cinq fils sur le connecteur dédié `BL_T`. Vérifier le fonctionnement de la sonde sous Klipper avant le homing Z.
 
@@ -140,18 +166,18 @@ Klipper déporte les calculs sur un ordinateur ; la carte de l'imprimante ne fai
 2. Créer un utilisateur dédié, activer SSH, fixer l'adresse IP (réservation DHCP sur la box).
 3. Empêcher la mise en veille à la fermeture du capot, dans `/etc/systemd/logind.conf` :
 
-   ```ini
-   HandleLidSwitch=ignore
-   HandleLidSwitchExternalPower=ignore
-   HandleLidSwitchDocked=ignore
-   ```
+    ```ini
+    HandleLidSwitch=ignore
+    HandleLidSwitchExternalPower=ignore
+    HandleLidSwitchDocked=ignore
+    ```
 
-   Puis :
+    Puis :
 
-   ```bash
-   sudo systemctl restart systemd-logind
-   sudo systemctl mask sleep.target suspend.target hibernate.target hybrid-sleep.target
-   ```
+    ```bash
+    sudo systemctl restart systemd-logind
+    sudo systemctl mask sleep.target suspend.target hibernate.target hybrid-sleep.target
+    ```
 
 ### 4.2 Klipper, Moonraker et l'interface web
 
@@ -337,23 +363,23 @@ gcode:
 
 ### 5.2 Ordre de calibration
 
-| # | Réglage | Commande ou méthode |
-|---|---|---|
-| 1 | Fonctionnement de la sonde | **Avant le premier `G28`** : `BLTOUCH_DEBUG COMMAND=pin_down`, `BLTOUCH_DEBUG COMMAND=pin_up`, puis `QUERY_PROBE` |
-| 2 | PID buse | Calibré à 210 °C et enregistré dans la configuration active |
-| 3 | PID lit | Calibré à 55 °C et enregistré dans la configuration active |
-| 4 | Décalages X/Y de la sonde | Mesurer la distance buse-sonde, reporter dans `x_offset` et `y_offset`, ajuster `safe_z_home` et `bed_mesh` |
-| 5 | Décalage Z de la sonde | Calibré et enregistré ; revérifier après modification de la buse ou du plateau |
-| 6 | Répétabilité de la sonde | `PROBE_ACCURACY` : un écart de quelques centièmes au plus, sinon chercher un jeu dans le support |
-| 7 | Nivellement des vis | `SCREWS_TILT_CALCULATE`, lit chaud, à répéter jusqu'à stabilisation |
-| 8 | Maillage | `default` enregistré à 55 °C ; vérifier le profil chargé et refaire un maillage adapté à une autre température |
-| 9 | Extrudeur | `rotation_distance` corrigé à 7,600 puis vérifié par une seconde mesure |
-| 10 | Débit (flow) | Test de débit du slicer |
-| 11 | Température | Tour de température, par filament |
-| 12 | Pressure Advance | `TUNING_TOWER COMMAND=SET_PRESSURE_ADVANCE PARAMETER=ADVANCE START=0 FACTOR=.005` |
-| 13 | Rétraction | Tour de rétraction entre 0,2 et 2 mm, après le Pressure Advance |
-| 14 | Input Shaper | Voir ci-dessous |
-| 15 | Débit volumétrique maximal | Test du slicer, fixe la vitesse réellement atteignable |
+| #   | Réglage                    | Commande ou méthode                                                                                               |
+| --- | -------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| 1   | Fonctionnement de la sonde | **Avant le premier `G28`** : `BLTOUCH_DEBUG COMMAND=pin_down`, `BLTOUCH_DEBUG COMMAND=pin_up`, puis `QUERY_PROBE` |
+| 2   | PID buse                   | Calibré à 210 °C et enregistré dans la configuration active                                                       |
+| 3   | PID lit                    | Calibré à 55 °C et enregistré dans la configuration active                                                        |
+| 4   | Décalages X/Y de la sonde  | Mesurer la distance buse-sonde, reporter dans `x_offset` et `y_offset`, ajuster `safe_z_home` et `bed_mesh`       |
+| 5   | Décalage Z de la sonde     | Calibré et enregistré ; revérifier après modification de la buse ou du plateau                                    |
+| 6   | Répétabilité de la sonde   | `PROBE_ACCURACY` : un écart de quelques centièmes au plus, sinon chercher un jeu dans le support                  |
+| 7   | Nivellement des vis        | `SCREWS_TILT_CALCULATE`, lit chaud, à répéter jusqu'à stabilisation                                               |
+| 8   | Maillage                   | `default` enregistré à 55 °C ; vérifier le profil chargé et refaire un maillage adapté à une autre température    |
+| 9   | Extrudeur                  | `rotation_distance` corrigé à 7,600 puis vérifié par une seconde mesure                                           |
+| 10  | Débit (flow)               | Test de débit du slicer                                                                                           |
+| 11  | Température                | Tour de température, par filament                                                                                 |
+| 12  | Pressure Advance           | `TUNING_TOWER COMMAND=SET_PRESSURE_ADVANCE PARAMETER=ADVANCE START=0 FACTOR=.005`                                 |
+| 13  | Rétraction                 | Tour de rétraction entre 0,2 et 2 mm, après le Pressure Advance                                                   |
+| 14  | Input Shaper               | Voir ci-dessous                                                                                                   |
+| 15  | Débit volumétrique maximal | Test du slicer, fixe la vitesse réellement atteignable                                                            |
 
 ### Tests de surplomb et de vitesse préparés
 
@@ -373,12 +399,12 @@ Fichiers préparés dans [tests/](tests/) pour le **PLA Silk Amazon Basics charg
 
 Le [G-code 100–200 mm/s](tests/speed-limits/speed-wall-100-133-166-200.gcode) et son [STL](tests/speed-limits/speed-wall-170.stl) sont un test plus exigeant, préparé à la demande de l'utilisateur. La tour précédente reste conservée. La pièce mesure 25 × 170 × 20 mm, avec des couches de 0,20 mm, deux parois, 10 % de remplissage et aucune couche supérieure ; le modèle et la jupe sont placés dans la zone du maillage à 55 °C.
 
-| Hauteur Z | Vitesse nominale de paroi extérieure | Débit XY commandé approximatif |
-|---|---:|---:|
-| 0,4 à 4,8 mm | 100 mm/s | 7,0 mm³/s |
-| 5,0 à 9,8 mm | 133 mm/s | 9,3 mm³/s |
-| 10,0 à 14,8 mm | 166 mm/s | 11,6 mm³/s |
-| 15,0 à 20,0 mm | 200 mm/s | 14,0 mm³/s |
+| Hauteur Z      | Vitesse nominale de paroi extérieure | Débit XY commandé approximatif |
+| -------------- | -----------------------------------: | -----------------------------: |
+| 0,4 à 4,8 mm   |                             100 mm/s |                      7,0 mm³/s |
+| 5,0 à 9,8 mm   |                             133 mm/s |                      9,3 mm³/s |
+| 10,0 à 14,8 mm |                             166 mm/s |                     11,6 mm³/s |
+| 15,0 à 20,0 mm |                             200 mm/s |                     14,0 mm³/s |
 
 - **Dépassements volontaires** : ce test ignore la limite provisoire de 8 mm³/s et relève temporairement la vitesse Klipper de 150 à **200 mm/s**. Ces valeurs ne sont pas validées pour cette machine ; sous-extrusion, filament mâché, bouchage, vibrations ou perte de pas sont possibles. Arrêter dès les premiers signes anormaux ; ne pas laisser la machine sans surveillance.
 - **Départ et retour** : la première couche reste lente. Après `START_PRINT`, le G-code applique `SET_VELOCITY_LIMIT VELOCITY=200` et imprime à 500 mm/s² ; à la fin normale, après `M400`, il remet `VELOCITY=150 ACCEL=1500 MINIMUM_CRUISE_RATIO=0.5` avant `END_PRINT`. Cela correspond aux limites actives relevées lors de la préparation, sans modifier `printer.cfg`. **Après annulation, erreur ou interruption**, attendre l'arrêt des mouvements puis envoyer manuellement `SET_VELOCITY_LIMIT VELOCITY=150 ACCEL=1500 MINIMUM_CRUISE_RATIO=0.5` dans la console et vérifier les limites actives ; la fin du fichier n'aura pas forcément été exécutée.
@@ -408,14 +434,14 @@ D'origine, on imprime vers 50 à 60 mm/s avec 500 mm/s² d'accélération. Aprè
 
 ## 6. Extrusion et hotend
 
-| Amélioration | État | Apport | Coût |
-|---|---|---|---|
-| **Direct drive et Micro Swiss NG REVO** | **Installés** ; calibration à faire | TPU, rétractions courtes et hotend E3D Revo | Voir achat ci-dessus |
-| **Pack de buses Revo en laiton** | **Commandé** : 0,25 / 0,60 / 0,80 mm | Détail (0,25), pièces fonctionnelles (0,60), lignes plus larges (0,80) ; buses interchangeables à froid et à la main | Voir commande ci-dessus |
-| **Buse Revo haut débit** | À envisager seulement si le test de débit le justifie | Augmente le débit ; vérifier la compatibilité avec le Revo et le HeaterCore du kit | Variable |
-| **Buse acier trempé** | Selon besoin | Filaments chargés (carbone, phosphorescent, bois) | 5 à 25 € |
-| **Chaussette silicone** | À faire | Température plus stable | 2 € |
-| **Détecteur de fin de filament** | À faire | Pause automatique | 5 à 15 € |
+| Amélioration                            | État                                                  | Apport                                                                                                               | Coût                    |
+| --------------------------------------- | ----------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- | ----------------------- |
+| **Direct drive et Micro Swiss NG REVO** | **Installés** ; calibration à faire                   | TPU, rétractions courtes et hotend E3D Revo                                                                          | Voir achat ci-dessus    |
+| **Pack de buses Revo en laiton**        | **Commandé** : 0,25 / 0,60 / 0,80 mm                  | Détail (0,25), pièces fonctionnelles (0,60), lignes plus larges (0,80) ; buses interchangeables à froid et à la main | Voir commande ci-dessus |
+| **Buse Revo haut débit**                | À envisager seulement si le test de débit le justifie | Augmente le débit ; vérifier la compatibilité avec le Revo et le HeaterCore du kit                                   | Variable                |
+| **Buse acier trempé**                   | Selon besoin                                          | Filaments chargés (carbone, phosphorescent, bois)                                                                    | 5 à 25 €                |
+| **Chaussette silicone**                 | À faire                                               | Température plus stable                                                                                              | 2 €                     |
+| **Détecteur de fin de filament**        | À faire                                               | Pause automatique                                                                                                    | 5 à 15 €                |
 
 Après installation du Micro Swiss NG REVO :
 
@@ -433,13 +459,13 @@ Après installation du Micro Swiss NG REVO :
 
 C'était le point faible de l'Ender 5 ; les jambes de force et le BLTouch en traitent l'essentiel.
 
-- **Jambes de force du plateau** — *installé*. Elles suppriment l'affaissement à l'avant. Après la pose : vérifier la course Z ([section 3](#3-remise-à-niveau-mécanique-gratuit)) et refaire entièrement le nivellement, l'ancien réglage des vis n'est plus valable.
-- **BLTouch** — *installé*. Configuration dans la [section 5.1](#51-ajouts-à-printercfg), mise en service dans la [section 5.2](#52-ordre-de-calibration). La sonde ne remplace pas le réglage des vis : `SCREWS_TILT_CALCULATE` indique de combien tourner chaque molette, et le maillage ne compense que le défaut restant.
-- **Plateau en verre Creality** — *installé*. Le Z et les maillages à froid, à 55 °C et à 60 °C ont été enregistrés avec le verre en place ; vérifier le réglage des vis et refaire le Z et les maillages si nécessaire. Vérifier que la sonde et la buse évitent les pinces. Laisser refroidir avant de décoller une pièce, sans forcer sur le verre.
+- **Jambes de force du plateau** — _installé_. Elles suppriment l'affaissement à l'avant. Après la pose : vérifier la course Z ([section 3](#3-remise-à-niveau-mécanique-gratuit)) et refaire entièrement le nivellement, l'ancien réglage des vis n'est plus valable.
+- **BLTouch** — _installé_. Configuration dans la [section 5.1](#51-ajouts-à-printercfg), mise en service dans la [section 5.2](#52-ordre-de-calibration). La sonde ne remplace pas le réglage des vis : `SCREWS_TILT_CALCULATE` indique de combien tourner chaque molette, et le maillage ne compense que le défaut restant.
+- **Plateau en verre Creality** — _installé_. Le Z et les maillages à froid, à 55 °C et à 60 °C ont été enregistrés avec le verre en place ; vérifier le réglage des vis et refaire le Z et les maillages si nécessaire. Vérifier que la sonde et la buse évitent les pinces. Laisser refroidir avant de décoller une pièce, sans forcer sur le verre.
 - **Entretoises silicone** ou ressorts raides à la place des ressorts d'origine : le réglage tient des semaines.
 - **Plaque acier ressort PEI** (texturée ou lisse) sur base magnétique : meilleure accroche, décollage facile.
 - **Isolation sous le lit** (liège ou mousse aluminisée adhésive) : chauffe plus rapide, moins de consommation.
-- **Double axe Z** (seconde vis et second moteur, ou courroie de synchronisation) : solution définitive au porte-à-faux, mais plus lourde à réaliser. Le [mod Ender 5 Pro Dual Z étudié](double-z/README.md) exige d'abord la conversion CoreXY.
+- **Double axe Z** (seconde vis et second moteur, ou courroie de synchronisation) : solution définitive au porte-à-faux, mais plus lourde à réaliser. Options, coûts et incidences étudiés dans [double_z](./double_z/README.md).
 - **Rails linéaires en Z** : à envisager seulement si les tiges ou douilles d'origine ont du jeu.
 
 ---
@@ -504,15 +530,16 @@ Le châssis cubique se ferme facilement avec des panneaux (PMMA, polycarbonate, 
 - Après chaque changement de buse, machine à l'arrêt, adapter aussi `nozzle_diameter` dans la section `[extruder]` du `printer.cfg` actif et redémarrer Klipper. Revérifier le Z-offset et le maillage, puis recalibrer le débit, le débit volumétrique maximal et le Pressure Advance. Les valeurs des profils sont des points de départ, pas des mesures.
 - G-code de démarrage du profil :
 
-  ```gcode
-  G90
-  M83
-  M104 S0
-  M140 S0
-  START_PRINT BED=[bed_temperature_initial_layer_single] HOTEND=[nozzle_temperature_initial_layer]
-  ```
+    ```gcode
+    G90
+    M83
+    M104 S0
+    M140 S0
+    START_PRINT BED=[bed_temperature_initial_layer_single] HOTEND=[nozzle_temperature_initial_layer]
+    ```
 
-  Le profil utilise `END_PRINT` en G-code de fin et une rétraction de départ de 1 mm à 35 mm/s, à calibrer. Les profils PETG et ABS démarrent respectivement à 240 et 245 °C pour rester sous la limite provisoire de 250 °C ; vérifier la plage indiquée sur la bobine et les températures de plateau dans Orca.
+    Le profil utilise `END_PRINT` en G-code de fin et une rétraction de départ de 1 mm à 35 mm/s, à calibrer. Les profils PETG et ABS démarrent respectivement à 240 et 245 °C pour rester sous la limite provisoire de 250 °C ; vérifier la plage indiquée sur la bobine et les températures de plateau dans Orca.
+
 - Le maillage `default` a été réalisé à une consigne de 55 °C et la sonde n'a mesuré que X 20–170 / Y 20–200 mm : hors de cette zone, Klipper extrapole. Pour une autre température de plateau, refaire et enregistrer un maillage adapté avant l'impression.
 - Avant toute impression, vérifier la ventilation du hotend, les chauffages, l'extrusion et la fixation du plateau en verre. Les macros commandent la chauffe, un homing avec déplacement Z de 10 mm, une purge à Y 5 et un parcage à X/Y 220 : vérifier les dégagements et surveiller la machine. La purge reste fixée à Z 0,3 mm, y compris avec la buse de 0,25 mm : surveiller son adhérence et arrêter en cas d'accumulation. Avec le PETG sur verre, utiliser une couche de séparation adaptée et laisser refroidir avant décollement.
 - Activer l'**étiquetage des objets** (pour `EXCLUDE_OBJECT`) et l'**arc fitting**.
@@ -529,20 +556,20 @@ Le châssis cubique se ferme facilement avec des panneaux (PMMA, polycarbonate, 
 
 Déjà en place : jambes de force du plateau, support du direct drive, support du BLTouch.
 
-| Pièce | Matériau conseillé | Intérêt |
-|---|---|---|
-| Panneaux et porte d'enceinte | PMMA, polycarbonate, composite alu, contreplaqué | ABS/ASA, bruit |
-| Équerres de renfort du châssis | Aluminium ou acier | Rigidité, fréquences de résonance plus hautes |
-| Conduit de ventilation 5015 | PETG, ASA | Refroidissement ; à adapter au direct drive et au BLTouch |
-| Support d'accéléromètre sur la tête | PETG | Mesure de l'Input Shaper |
-| Supports de rails MGN12 | Aluminium ou ASA | Conversion rails linéaires |
-| Tendeurs de courroie | PETG, aluminium | Réglage fin |
-| Boîtier d'électronique déporté | PETG, tôle | Sortie de l'enceinte, ventilation |
-| Support de bobine sur roulements, guide-filament | PETG | Déroulement régulier |
-| Chaîne porte-câbles, attaches | PETG | Fiabilité du câblage |
-| Support du laptop, de la webcam, de l'accéléromètre | Au choix | Intégration |
-| Pieds amortissants | TPU | Bruit |
-| Boîte de séchage avec passe-fil | Boîte étanche + raccord pneumatique | Filament sec pendant l'impression |
+| Pièce                                               | Matériau conseillé                               | Intérêt                                                   |
+| --------------------------------------------------- | ------------------------------------------------ | --------------------------------------------------------- |
+| Panneaux et porte d'enceinte                        | PMMA, polycarbonate, composite alu, contreplaqué | ABS/ASA, bruit                                            |
+| Équerres de renfort du châssis                      | Aluminium ou acier                               | Rigidité, fréquences de résonance plus hautes             |
+| Conduit de ventilation 5015                         | PETG, ASA                                        | Refroidissement ; à adapter au direct drive et au BLTouch |
+| Support d'accéléromètre sur la tête                 | PETG                                             | Mesure de l'Input Shaper                                  |
+| Supports de rails MGN12                             | Aluminium ou ASA                                 | Conversion rails linéaires                                |
+| Tendeurs de courroie                                | PETG, aluminium                                  | Réglage fin                                               |
+| Boîtier d'électronique déporté                      | PETG, tôle                                       | Sortie de l'enceinte, ventilation                         |
+| Support de bobine sur roulements, guide-filament    | PETG                                             | Déroulement régulier                                      |
+| Chaîne porte-câbles, attaches                       | PETG                                             | Fiabilité du câblage                                      |
+| Support du laptop, de la webcam, de l'accéléromètre | Au choix                                         | Intégration                                               |
+| Pieds amortissants                                  | TPU                                              | Bruit                                                     |
+| Boîte de séchage avec passe-fil                     | Boîte étanche + raccord pneumatique              | Filament sec pendant l'impression                         |
 
 Avant de couper : relever les cotes sur la machine, les Ender 5, 5 Pro et 5 Plus ne partagent pas toutes leurs pièces.
 
