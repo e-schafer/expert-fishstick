@@ -1,0 +1,67 @@
+Summary
+Build this as part of my enclosed CoreXY Ender 5 upgrade (link below).  But as an alternate option, this will allow you to use a MicroSwiss NG with the rest of the Mercury One.1 project.  To use this, you will need to build the rest of the Mercury project, then swap out parts on the gantry for these.
+
+Ender 5 Core XY Enclosure [ToeRungo v2]
+https://www.thingiverse.com/thing:7000091
+
+Printed Parts
+Mercury One.1 Parts
+Use the MERCURY ONE.1 configurator to download the parts from the project, print all files except The 4 X-joint files.  Mercury recommends printing in ABS, but High-Temp PLA might also be an option!
+
+
+Gantry
+X-Joint - Right Top
+X-Joint - Right Bottom
+X-Joint - Left Top
+X-Joint - Left Bottom
+X-Stop Switch - Bracket
+
+
+Extruder
+Extruder - Belt Clamps
+Extruder - CoreXY Bracket [supports needed]
+Extruder - MicroProbe Bracket
+Extruder - Fan Shroud [supports needed]
+
+
+Cable Chain [optional]
+Cable Connector - Y
+Cable Connector - X
+2x Cable Chain Guide
+54x Cable Chain Link
+54x Cable Chain Clip
+2x Cable Chain End Link
+
+
+Assembly
+Follow MERCURY Manual
+Follow the mercury manual, with the following changes.
+
+Heat Inserts:
+Fan Shroud: Insert an M3 into the side of the shroud
+Extruder Bracket: Insert 9 M3 heat inserts, (7 on the back, 1 on the top, 1 on the front)
+
+Z-Axis
+Note that this setup still needs the spacers for the Z-axis.
+
+
+X AXIS / X JOINTS / TOP / LEFT
+PRINTED PARTS:
+X-Joint - Right Top
+X-Joint - Right Bottom
+X-Joint - Left Top
+X-Joint - Left Bottom
+Cable Connector - Y
+
+MATERIALS:
+2x M5x8mm
+1x M5x14mm
+1x M5x12mm
+5x M3x30mm
+1x M3x35mm
+
+For the left side follow the same steps but ensure that the linear rail is facing the front and use a 8mm and 14mm M5 bolts instead to secure it to the X-joint.
+For the right side follow steps 1-6.  Then install 1 additional M3 bolt as shown bellow.
+Next Add the Y-Cable connector and bolt in using an M3x35mm, M5x8mm and M5x12mm
+
+Follow the steps for Y AXIS ALIGNMENT.

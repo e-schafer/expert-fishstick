@@ -53,6 +53,8 @@ L'agent Copilot [Impression 3D](../.github/agents/impression-3d.agent.md) peut a
 
 Le statut de réception du pack de buses n'est pas confirmé ; vérifier le diamètre de la buse effectivement montée.
 
+Les pièces à commander pour la conversion Mercury One.1 et le double Z sont regroupées dans la [liste à commander](README-a-commander.md).
+
 ## Sommaire
 
 1. [Points de départ et limites de la machine](#1-points-de-départ-et-limites-de-la-machine)
@@ -437,7 +439,7 @@ C'était le point faible de l'Ender 5 ; les jambes de force et le BLTouch en tra
 - **Entretoises silicone** ou ressorts raides à la place des ressorts d'origine : le réglage tient des semaines.
 - **Plaque acier ressort PEI** (texturée ou lisse) sur base magnétique : meilleure accroche, décollage facile.
 - **Isolation sous le lit** (liège ou mousse aluminisée adhésive) : chauffe plus rapide, moins de consommation.
-- **Double axe Z** (seconde vis et second moteur, ou courroie de synchronisation) : solution définitive au porte-à-faux, mais plus lourde à réaliser.
+- **Double axe Z** (seconde vis et second moteur, ou courroie de synchronisation) : solution définitive au porte-à-faux, mais plus lourde à réaliser. Le [mod Ender 5 Pro Dual Z étudié](double-z/README.md) exige d'abord la conversion CoreXY.
 - **Rails linéaires en Z** : à envisager seulement si les tiges ou douilles d'origine ont du jeu.
 
 ---
