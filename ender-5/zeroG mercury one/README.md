@@ -135,6 +135,21 @@ de vis de chaque rail doit correspondre au chariot et ne pas le bloquer.
   sans supports pour les pièces ZeroG. Conserver l'orientation fournie. Ces
   consignes ne s'appliquent pas nécessairement aux pièces communautaires :
   GupperKay demande des supports pour le bracket CoreXY et le carénage.
+- Projets OrcaSlicer non tranchés, communs à la machine `E3D Ender-5 Pro Klipper NG REVO 0.4 nozzle`,
+  au processus intégré `0.20mm ZeroG Mercury One.1` (réglages ci-dessus, bordure 3 mm, plaque
+  haute température) et au filament `eSUN ASA+` (260 / 100 °C, ventilateur 10–40 %, 8 mm³/s ;
+  voir le [README des profils](../orca_profiles/README.md)). Aucun G-code n'a été généré.
+  - [Structure Mercury](Mercury-One.1_E5Pro_structure_eSUN-ASA%2B_0.4.3mf) : deux plateaux
+    200 × 200 mm, 20 + 8 pièces physiques (24 objets) : base ZeroG, outils, adaptateurs Z,
+    bras arrière, quatre jonctions X et butée X GupperKay. Sans supports.
+  - [Platine NG REVO](NG-REVO_platine_Mercury-One.1_eSUN-ASA%2B_0.4.3mf) : un plateau, support
+    CoreXY, carénage et deux serre-courroies, placés dans la zone de maillage X20–170 / Y20–200.
+    Supports activés pour le support CoreXY et le carénage ; contrôler l'aperçu.
+- État constaté le 29 décembre 2026 par lecture Moonraker : Klipper en `shutdown`,
+  `max_temp` buse 250 °C, `nozzle_diameter` déclaré 0,8 mm, maillage X20–170 / Y20–200.
+  L'utilisateur indique qu'une buse 0,4 mm est montée : la déclarer dans Klipper. Les projets
+  ASA+ ne sont pas imprimables en l'état : ne relever `max_temp` qu'après vérification du
+  HeaterCore et des composants, prévoir enceinte, extraction extérieure et maillage à 100 °C.
 - La machine actuelle n'a pas de validation d'impression ABS/ASA documentée :
   qualifier le matériau et l'adhésion entre couches avant d'imprimer les pièces
   structurelles ; ne pas remplacer par du PLA sans validation du concepteur.
