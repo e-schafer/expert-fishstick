@@ -1,3 +1,4 @@
+https://www.thingiverse.com/thing:7050319
 Summary
 Build this as part of my enclosed CoreXY Ender 5 upgrade (link below).  But as an alternate option, this will allow you to use a MicroSwiss NG with the rest of the Mercury One.1 project.  To use this, you will need to build the rest of the Mercury project, then swap out parts on the gantry for these.
 

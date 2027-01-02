@@ -13,11 +13,17 @@ Moonraker et Mainsail créent leurs propres configurations à l'installation; el
 
 ## État du portable
 
+**Restauration du 1er janvier 2027** : le `printer.cfg` actif a été reconstruit à partir du démarrage du 30 décembre à 17:19:27 dans `~/printer_data/logs/klippy.log.2026-12-30`. Après coupure de la chauffe et redémarrage, Klipper est revenu à `ready`. Les réglages chargés concordent avec le journal : buse 0,8 mm, `rotation_distance: 7.600`, Z 2,100 mm, PID buse et plateau, `max_velocity: 300` et `[bed_mesh] speed: 200`. Les 123 points des trois maillages ont été vérifiés. `BED_MESH_PROFILE LOAD=default` a réussi, puis `BED_MESH_CLEAR` a désactivé le profil sans le supprimer. Aucun homing ni essai d'impression.
+
+Deux copies vérifiées dans `~/printer_data/config/` : **`printer-calibre-20270101.cfg.bak`** (configuration restaurée) et `printer-avant-restauration-20270101-102135.cfg.bak` (état provisoire **sans calibrations**). `macros.cfg` est inchangé. Avant tout homing, refaire le test du BLTouch ; contrôler les raccordements à froid et surveiller la prochaine chauffe après les défauts du 31 décembre.
+
 Klipper, Moonraker et Mainsail sont installés sur le portable. Mainsail répond à [http://192.168.10.111/](http://192.168.10.111/). Après une mise en sécurité due à une lecture de buse d'environ −44 °C (`ADC out of range`), l'utilisateur a resserré un raccord de thermistance ; la reconnexion a permis de lire environ 20 °C pour la buse et le plateau. Le 14 décembre 2026, le port série USB a été absent temporairement, puis détecté à nouveau sous `/dev/serial/by-id/usb-1a86_USB_Serial-if00-port0` ; Klipper est revenu à l'état `ready`. La rallonge moteur Micro Swiss installée a été vérifiée : `STEPPER_BUZZ STEPPER=extruder` a tourné normalement à froid et à vide. Ensuite, 5 mm de PLA ont été extrudés régulièrement à 200 °C, sans claquement. La consigne de chauffe est revenue à zéro après le test ; la buse refroidissait, avec une dernière lecture d'environ 160 °C.
 
 Une copie des modèles est disponible dans `~/ender-5-klipper/` et une configuration provisoire a été installée dans `~/printer_data/config/`. Le Z a été calibré : `z_offset = 2.100` est enregistré dans la configuration active du portable, pas dans le modèle local. Sur X 20–170 / Y 20–200 mm, `default_a_froid` contient un maillage 5 × 5 à froid (écart 0,130 mm), `default_60c` un 7 × 7 à 60 °C (0,2025 mm) et `default` le nouveau 7 × 7 à consigne 55 °C (0,19125 mm). Les deux maillages chauds ont été enregistrés et la chauffe coupée.
 
 Après redémarrage, le profil doit être chargé avant utilisation ; la macro `START_PRINT` préparée charge `default`. Des changements répétés de profil ont été observés sans action connue de l'utilisateur. Ils ont cessé pendant la fermeture de Mainsail et n'ont pas repris pendant une observation de 30 secondes après réouverture ; la cause reste indéterminée. Le profil `default` a été rechargé et est resté actif pendant 30 secondes. Vérifier le profil actif avant et pendant une impression. Le réglage de base reste `probe_count: 5, 5` : pour un nouveau 7 × 7, utiliser `BED_MESH_CALIBRATE PROBE_COUNT=7,7`. Vérifier le réglage des vis ; s'il change, refaire la calibration Z puis les maillages.
+
+> **Constat du 1er janvier 2027 avant restauration (lecture seule, SSH + Moonraker)** : le `printer.cfg` actif avait été **remplacé le 30 décembre 2026 à 17:38 par le modèle provisoire de ce dossier** (contenu identique, sans bloc `SAVE_CONFIG`). Klipper tournait donc avec `z_offset: 0`, `rotation_distance: 8`, chauffages en `watermark`, `max_velocity: 150` et **aucun maillage** : `START_PRINT` échouait sur `bed_mesh: Unknown profile [default]` (quatre essais `box-3-5-3_PETG_3h0m.gcode` en erreur le 31/12). Le 31/12 ont aussi été journalisés `Heater extruder not heating at expected rate` (arrêt, matinée) et plusieurs `BLTouch failed to raise probe`. Logiciels à jour à cette date : Klipper v0.14.0-20, Moonraker v0.11.0-41, Mainsail v2.20.0, crowsnest v5.0.12-3. `macros.cfg` actif identique au dépôt.
 
 Après un premier défaut avec LED clignotante, l'autotest et les commandes de sortie/rentrée de la pointe ont fonctionné après coupure d'alimentation. Le signal est passé de `open` à `TRIGGERED` au contact manuel ; la pointe est ensuite rentrée avec LED rouge fixe. La cause du premier défaut reste inconnue.
 
@@ -37,7 +43,7 @@ Klipper, Moonraker et Mainsail sont déjà installés avec KIAUH. Pour configure
 La configuration active contient désormais une calibration Z enregistrée. Ne pas l'écraser avec le modèle : sauvegarder notamment son bloc `SAVE_CONFIG`.
 
 1. S'il existe déjà, sauvegarder le `printer.cfg` généré ou utilisé actuellement.
-2. Copier `printer.cfg` et `macros.cfg` dans `~/printer_data/config/`.
+2. **Première installation uniquement** : copier `printer.cfg` et `macros.cfg` dans `~/printer_data/config/`. Sur le portable déjà calibré, partir du fichier actif ou de sa sauvegarde calibrée, jamais du modèle provisoire.
 3. Dans `printer.cfg`, vérifier que le chemin série correspond toujours à la sortie de :
 
    ```bash
@@ -90,7 +96,7 @@ Le firmware a été compilé sur le portable dans `~/klipper/out/klipper.bin` av
    SAVE_CONFIG
    ```
 
-   Le modèle local utilise provisoirement le contrôle `watermark`. Avant d'enregistrer un PID avec `SAVE_CONFIG`, commenter `max_delta` dans la section du chauffage concerné : ce paramètre est propre à `watermark` et empêche le démarrage de Klipper avec `control: pid`. `SAVE_CONFIG` enregistre les valeurs PID calculées et redémarre Klipper ; vérifier son retour à l'état prêt. Sur la machine active, les PID du hotend et du plateau sont enregistrés et les deux paramètres `max_delta` ont été commentés.
+   Le modèle local utilise provisoirement le contrôle `watermark`. Avant d'enregistrer un PID avec `SAVE_CONFIG`, commenter `max_delta` dans la section du chauffage concerné : ce paramètre est propre à `watermark` et empêche le démarrage de Klipper avec `control: pid`. `SAVE_CONFIG` enregistre les valeurs PID calculées et redémarre Klipper ; vérifier son retour à l'état prêt. Sur la machine active, les PID du hotend et du plateau sont enregistrés et les deux paramètres `max_delta` sont absents.
 7. Régler le plateau chaud avec `SCREWS_TILT_CALCULATE`, puis créer le maillage avec :
 
    ```text
